@@ -1,5 +1,7 @@
 .wrap {
   position: relative;
+  flex-shrink: 0;
+  white-space: nowrap;
   display: flex;
   align-items: center;
 }
@@ -28,4 +30,16 @@
 
 .confirmRow > span {
   flex-basis: 100%;
+}
+
+/* The full label only where the header has room for it (also at 200% zoom). */
+@media (max-width: 820px) {
+  .long {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }

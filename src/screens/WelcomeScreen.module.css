@@ -63,13 +63,34 @@
   animation-delay: calc(var(--i) * 90ms + 60ms);
 }
 
-/* The last word sits on a yellow plate, the way the licence will. */
+/* The last word sits on a yellow plate, the way the licence will. The plate is painted
+   on with one wipe once the word has risen, like a road marking going down. */
 .word:last-child > span {
-  background: var(--signal);
+  position: relative;
+  isolation: isolate;
   padding: 0.02em 0.12em 0;
   margin-left: -0.12em;
+}
+
+.word:last-child > span::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--signal);
   border-radius: 0.06em;
   box-shadow: 0.05em 0.05em 0 var(--ink);
+  transform-origin: left center;
+  animation: plateWipe 420ms var(--ease-out) 520ms both;
+}
+
+@keyframes plateWipe {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
 }
 
 @keyframes wordUp {
@@ -101,7 +122,37 @@
 }
 
 .heroArt {
-  animation: enter var(--t-slow) var(--ease-out) 200ms both;
+  animation: heroSettle 560ms var(--ease-out) 180ms both;
+}
+
+/* The artwork drops in slightly off its final tilt and settles, once. */
+@keyframes heroSettle {
+  from {
+    opacity: 0;
+    transform: translate(14px, 18px) rotate(2.5deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* On wide screens the artwork drifts a little slower than the page as you scroll.
+   Pure CSS scroll timeline: no listeners, and browsers without support stay still. */
+@supports (animation-timeline: scroll()) {
+  @media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+    .heroDrift {
+      animation: heroDrift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 640px;
+    }
+  }
+}
+
+@keyframes heroDrift {
+  to {
+    transform: translateY(-36px);
+  }
 }
 
 .heroArt figure {
@@ -128,33 +179,60 @@
   gap: var(--s-4);
 }
 
-/* One road runs behind all five signs. */
-.stops::before {
-  content: "";
+/* One road runs from the first sign to the last. It is drawn as the section arrives and
+   each stop appears as the road reaches it; everything is in place in under a second. */
+.road {
   position: absolute;
-  left: 0;
-  right: 0;
-  top: 20px;
+  z-index: 0;
+  pointer-events: none;
+  /* centre of the first sign to centre of the last (5 columns, 4 gaps) */
+  left: 28px;
+  right: calc((100% - 4 * var(--s-4)) / 5 - 28px);
+  top: 21px;
   height: 12px;
+}
+
+.roadBar {
+  display: block;
+  width: 100%;
+  height: 100%;
   border-radius: 3px;
-  background:
-    linear-gradient(var(--signal), var(--signal)) center / 100% 2px no-repeat,
-    var(--ink);
   background:
     repeating-linear-gradient(90deg, var(--signal) 0 16px, transparent 16px 28px) center / 100% 2px no-repeat,
     var(--ink);
+  transform-origin: left center;
 }
 
-.stops li {
+[data-reveal="armed"] .roadBar {
+  transform: scaleX(0);
+}
+
+[data-reveal="shown"] .roadBar {
+  transition: transform 760ms cubic-bezier(0.25, 0.6, 0.45, 0.95);
+}
+
+.stops li:not(.road) {
   position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   gap: 2px;
-  animation: enter var(--t-base) var(--ease-out) both;
-  animation-delay: calc(var(--i) * 70ms + 300ms);
 }
 
-.stops li svg {
+[data-reveal="armed"] li:not(.road) {
+  opacity: 0;
+  transform: translateY(8px);
+}
+
+[data-reveal="shown"] li:not(.road) {
+  transition:
+    opacity var(--t-base) var(--ease-out),
+    transform var(--t-base) var(--ease-out);
+  /* each stop lands just as the road reaches it */
+  transition-delay: calc(var(--i) * 150ms + 60ms);
+}
+
+.stops li:not(.road) svg {
   margin-bottom: var(--s-3);
   background: var(--chalk);
   border-radius: 12px;
@@ -206,24 +284,32 @@
     padding-left: 4.25rem;
   }
 
-  .stops::before {
-    left: 20px;
+  .road {
+    left: 22px;
     right: auto;
-    top: 0;
-    bottom: 0;
+    top: 26px;
+    bottom: 26px;
     width: 12px;
     height: auto;
+  }
+
+  .roadBar {
     background:
       repeating-linear-gradient(180deg, var(--signal) 0 16px, transparent 16px 28px) center / 2px 100% no-repeat,
       var(--ink);
+    transform-origin: center top;
   }
 
-  .stops li {
+  [data-reveal="armed"] .roadBar {
+    transform: scaleY(0);
+  }
+
+  .stops li:not(.road) {
     min-height: 52px;
     justify-content: center;
   }
 
-  .stops li svg {
+  .stops li:not(.road) svg {
     position: absolute;
     left: -4.25rem;
     top: 0;

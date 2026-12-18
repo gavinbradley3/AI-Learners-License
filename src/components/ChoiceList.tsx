@@ -8,6 +8,11 @@ export interface ChoiceListProps {
   onSelect: (index: number) => void;
   /** "scale" lays short, fixed labels (Quick Sort, Trust Meter) side by side on wide screens. */
   layout?: "list" | "scale";
+  /**
+   * Marked questions arrive as one calm block: no per-choice stagger, so no option ever
+   * appears earlier or later than another.
+   */
+  calm?: boolean;
 }
 
 /** Presentation-only option letter (A, B, C, D…). Never used for scoring, which stays index/id based. */
@@ -15,11 +20,11 @@ function letterFor(index: number): string {
   return String.fromCharCode(65 + index);
 }
 
-export function ChoiceList({ options, selectedIndex, correctIndex, onSelect, layout = "list" }: ChoiceListProps) {
+export function ChoiceList({ options, selectedIndex, correctIndex, onSelect, layout = "list", calm = false }: ChoiceListProps) {
   const locked = selectedIndex !== null;
 
   return (
-    <ul className={[styles.list, layout === "scale" ? styles.scale : ""].join(" ")}>
+    <ul className={[styles.list, layout === "scale" ? styles.scale : "", calm ? styles.calm : ""].join(" ")}>
       {options.map((text, index) => {
         const isSelected = index === selectedIndex;
         const isCorrect = correctIndex !== null && index === correctIndex;
@@ -41,7 +46,10 @@ export function ChoiceList({ options, selectedIndex, correctIndex, onSelect, lay
             <button
               type="button"
               className={classes}
-              disabled={locked}
+              // The picked answer stays focusable (aria-disabled) so keyboard focus is not
+              // thrown back to the page when the choice locks; the others are disabled.
+              disabled={locked && !isSelected}
+              aria-disabled={locked && isSelected ? true : undefined}
               onClick={() => {
                 if (!locked) onSelect(index);
               }}

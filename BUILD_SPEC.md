@@ -332,6 +332,9 @@ Supporting note:
 
 # 10. Optional pre-check
 
+> **Revised 2026-12-18 (question-quality pass, requested by the course owner).** The stems, options, feedback and retry scenarios below were rewritten to remove giveaway distractors and length cues. Item ids, concepts, categories, item counts, scoring, pass marks and the principle each item tests are unchanged; some authored answer positions moved. The current wording lives in `src/data/`. Where this section and `src/data/` differ, `src/data/` is current.
+
+
 ## Behaviour
 
 - Offer it on the welcome flow.
@@ -647,6 +650,9 @@ Button: `Module Challenge`
 ---
 
 # 13. Module 1 quiz bank (8)
+
+> **Revised 2026-12-18 (question-quality pass, requested by the course owner).** The stems, options, feedback and retry scenarios below were rewritten to remove giveaway distractors and length cues. Item ids, concepts, categories, item counts, scoring, pass marks and the principle each item tests are unchanged; some authored answer positions moved. The current wording lives in `src/data/`. Where this section and `src/data/` differ, `src/data/` is current.
+
 
 Every question has exactly four options and one clearly best answer.
 
@@ -979,6 +985,9 @@ Practice feedback should briefly explain why. Practice does not affect mastery.
 ---
 
 # 15. Module 2 quiz bank
+
+> **Revised 2026-12-18 (question-quality pass, requested by the course owner).** The stems, options, feedback and retry scenarios below were rewritten to remove giveaway distractors and length cues. Item ids, concepts, categories, item counts, scoring, pass marks and the principle each item tests are unchanged; some authored answer positions moved. The current wording lives in `src/data/`. Where this section and `src/data/` differ, `src/data/` is current.
+
 
 ### M2-Q1
 You want to practise vocabulary.
@@ -1340,6 +1349,9 @@ Choices:
 
 # 17. Module 3 quiz bank
 
+> **Revised 2026-12-18 (question-quality pass, requested by the course owner).** The stems, options, feedback and retry scenarios below were rewritten to remove giveaway distractors and length cues. Item ids, concepts, categories, item counts, scoring, pass marks and the principle each item tests are unchanged; some authored answer positions moved. The current wording lives in `src/data/`. Where this section and `src/data/` differ, `src/data/` is current.
+
+
 ### M3-Q1
 AI gives an exact statistic for your presentation.
 
@@ -1684,6 +1696,9 @@ If you cannot answer the first one:
 ---
 
 # 19. Module 4 quiz bank
+
+> **Revised 2026-12-18 (question-quality pass, requested by the course owner).** The stems, options, feedback and retry scenarios below were rewritten to remove giveaway distractors and length cues. Item ids, concepts, categories, item counts, scoring, pass marks and the principle each item tests are unchanged; some authored answer positions moved. The current wording lives in `src/data/`. Where this section and `src/data/` differ, `src/data/` is current.
+
 
 ### M4-Q1
 Your teacher allows AI for studying but not for completing the assignment.
@@ -2105,6 +2120,9 @@ If score <= 9:
 ---
 
 # 23. Final challenge bank (20)
+
+> **Revised 2026-12-18 (question-quality pass, requested by the course owner).** The stems, options, feedback and retry scenarios below were rewritten to remove giveaway distractors and length cues. Item ids, concepts, categories, item counts, scoring, pass marks and the principle each item tests are unchanged; some authored answer positions moved. The current wording lives in `src/data/`. Where this section and `src/data/` differ, `src/data/` is current.
+
 
 ### F1 — English feedback
 Teacher allows AI feedback after you write your own draft.
@@ -2727,6 +2745,8 @@ No:
 
 Respect reduced-motion settings.
 
+> **Updated 2026-12-18.** The course owner asked for a fuller motion layer: brief directional transitions between steps, one-time entrances on the welcome screen and course map, and tactile answer feedback. The "No" list above still holds: no confetti, no repeated or looping motion, nothing that delays navigation or moves text while students read. Reduced-motion users get final states immediately.
+
 ---
 
 # 29. Error/edge-case requirements
@@ -2809,6 +2829,8 @@ Do not “solve” tests by hardcoding fixed quiz sets.
 # 31. Content integrity rules
 
 The authored question stems, answer options, correct answers, and feedback in this specification are the source of truth.
+
+> **Exception recorded 2026-12-18.** At the course owner's explicit request, the assessment and practice items in §10, §12–§19 and §23 were revised for question quality (plausible distractors, comparable option lengths, retry scenarios that don't telegraph). This was a deliberate, requested change, not a silent one. For those items `src/data/` now holds the authoritative wording, and the rules below still apply to any future change.
 
 Claude may:
 - fix obvious typos

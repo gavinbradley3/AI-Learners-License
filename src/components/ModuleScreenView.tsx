@@ -1,3 +1,4 @@
+import { motionAllowed } from "../ui/motion";
 import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 import type { InfoSection, ModuleScreen } from "../types";
@@ -7,7 +8,8 @@ import { ContextBlocks } from "./ContextBlocks";
 import { QuestionCard } from "./QuestionCard";
 import { DeckItem } from "./DeckItem";
 import { FiveCheckStrip, HelpLevels, Sign, StopCheckConfirm } from "./Signs";
-import { SCREEN_DIAGRAMS, type Track } from "../ui/theme";
+import { SCREEN_ART, SCREEN_DIAGRAMS, SCREEN_FEATURES, type Track } from "../ui/theme";
+import { isJobSet, JobSet, PromptAnatomy, RedactionDemo } from "./LessonFeatures";
 import { ArtImage } from "./ArtImage";
 import styles from "./ModuleScreenView.module.css";
 
@@ -30,6 +32,7 @@ function isComparison(groups: readonly BulletGroup[] | undefined): boolean {
 
 export function BulletGroups({ groups }: { groups?: readonly BulletGroup[] }) {
   if (!groups?.length) return null;
+  if (isJobSet(groups)) return <JobSet groups={groups} />;
   const compare = isComparison(groups);
   return (
     <div className={compare ? styles.lanes : styles.groups}>
@@ -38,7 +41,9 @@ export function BulletGroups({ groups }: { groups?: readonly BulletGroup[] }) {
           {group.heading && <p className={styles.bulletHeading}>{group.heading}</p>}
           <ul>
             {group.items.map((item, j) => (
-              <li key={j}>{item}</li>
+              <li key={j} style={compare ? { ["--j" as string]: j } : undefined}>
+                {item}
+              </li>
             ))}
           </ul>
         </div>
@@ -47,18 +52,41 @@ export function BulletGroups({ groups }: { groups?: readonly BulletGroup[] }) {
   );
 }
 
-function InfoSectionBody({ section }: { section: InfoSection }) {
+function InfoSectionBody({ section, feature }: { section: InfoSection; feature?: "promptAnatomy" | "redaction" }) {
+  if (feature === "promptAnatomy" && fitsPromptAnatomy(section)) {
+    // Labels like "Weak:" and "Better:" become part of the graphic; other sentences stay.
+    const extra = (section.blocks ?? []).filter((b) => typeof b === "string" && !b.trim().endsWith(":"));
+    return (
+      <>
+        <PromptAnatomy blocks={section.blocks ?? []} checklist={section.bulletGroups![0]} />
+        <ContextBlocks blocks={extra} />
+        {section.note && <p className={styles.note}>{section.note}</p>}
+      </>
+    );
+  }
   return (
     <>
       <ContextBlocks blocks={section.blocks} />
       <BulletGroups groups={section.bulletGroups} />
+      {feature === "redaction" && <RedactionDemo />}
       {section.note && <p className={styles.note}>{section.note}</p>}
     </>
   );
 }
 
+/** Two quoted requests (weak, better) and one checklist whose length matches the better one's sentences. */
+function fitsPromptAnatomy(section: InfoSection): boolean {
+  const quotes = (section.blocks ?? []).filter((b) => typeof b !== "string") as { quote: string }[];
+  const list = section.bulletGroups?.[0];
+  if (quotes.length !== 2 || !list || section.bulletGroups!.length !== 1) return false;
+  const count = quotes[1].quote.match(/[^.!?]+[.!?]+/g)?.length ?? 0;
+  return count === list.items.length;
+}
+
 function artFor(screenId: string, track: Track, opening?: boolean): { art: ReactNode; wide: boolean } {
   if (opening) return { art: <ArtImage name={track} priority />, wide: true };
+  const scene = SCREEN_ART[screenId];
+  if (scene) return { art: <ArtImage name={scene} />, wide: true };
   switch (SCREEN_DIAGRAMS[screenId]) {
     case "fiveCheck3":
       return { art: <FiveCheckStrip upTo={3} />, wide: true };
@@ -86,7 +114,7 @@ export function ModuleScreenView({ screen, track, kicker, opening, onDone }: Mod
         art={art}
         artWide={wide}
       >
-        <InfoSectionBody section={screen} />
+        <InfoSectionBody section={screen} feature={SCREEN_FEATURES[screen.id]} />
         {screen.sections?.map((section, i) => (
           <div className={styles.section} key={i}>
             {section.heading && <h2 className={styles.sectionHeading}>{section.heading}</h2>}
@@ -119,6 +147,7 @@ export function ModuleScreenView({ screen, track, kicker, opening, onDone }: Mod
           correctIndex={screen.correctIndex}
           shuffleSeed={screen.id}
           continueLabel={screen.continueLabel}
+          composeWith={screen.eyebrow === "Build a Better Request" ? screen.prompt : undefined}
           onContinue={onDone}
         />
       </Card>
@@ -163,6 +192,25 @@ function DeckScreenView({
   const remaining = screen.items.length - itemIndex - 1;
   const cardRef = useRef<HTMLDivElement>(null);
   const moved = useRef(false);
+  // The card just answered, briefly drawn sliding off the deck. Visual only: aria-hidden,
+  // never interactive, never rendered under reduced motion, and removed on a timer.
+  const [leaving, setLeaving] = useState<{ prompt: string; height: number; key: number } | null>(null);
+  // Tallest card so far. On wide screens the deck never shrinks between cards, so the
+  // Continue button doesn't jump up and down; phones get no minimum at all.
+  const [deckMin, setDeckMin] = useState(0);
+
+  useEffect(() => {
+    if (!leaving) return;
+    const t = window.setTimeout(() => setLeaving(null), 280);
+    return () => window.clearTimeout(t);
+  }, [leaving]);
+
+  const advance = () => {
+    const height = cardRef.current?.offsetHeight ?? 0;
+    setDeckMin((m) => Math.max(m, height));
+    if (motionAllowed()) setLeaving({ prompt: item.prompt, height, key: itemIndex });
+    setItemIndex((i) => i + 1);
+  };
 
   // The next card replaces the button that was just pressed; keep keyboard focus on the deck.
   useEffect(() => {
@@ -190,7 +238,16 @@ function DeckScreenView({
       }
     >
       {screen.intro && <p>{screen.intro}</p>}
-      <div className={styles.deck} data-remaining={Math.min(remaining, 2)}>
+      <div
+        className={styles.deck}
+        data-remaining={Math.min(remaining, 2)}
+        style={{ ["--deck-min" as string]: `${deckMin}px` }}
+      >
+        {leaving && (
+          <div key={leaving.key} className={styles.deckLeaving} style={{ height: leaving.height }} aria-hidden="true">
+            <p>{leaving.prompt}</p>
+          </div>
+        )}
         <div key={item.id} ref={cardRef} tabIndex={-1} className={styles.deckCard} aria-label={`Card ${itemIndex + 1} of ${screen.items.length}`}>
           <DeckItem
             prompt={item.prompt}
@@ -201,7 +258,7 @@ function DeckScreenView({
             continueLabel={isLast ? screen.continueLabel : "Next card"}
             onContinue={() => {
               if (isLast) onDone();
-              else setItemIndex((i) => i + 1);
+              else advance();
             }}
           />
         </div>

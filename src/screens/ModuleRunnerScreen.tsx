@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { MODULE_IDS, PATTERN_LABELS, type ModuleId } from "../types";
 import { Card } from "../components/Card";
 import { Button } from "../components/Button";
@@ -10,8 +11,10 @@ import { Sign } from "../components/Signs";
 import { Milestone } from "../components/Milestone";
 import { ArtImage } from "../components/ArtImage";
 import { useCourse } from "../state/CourseContext";
+import screenStyles from "./Screens.module.css";
 import { useCourseActions } from "../state/useCourseActions";
 import { accentStyle } from "../ui/theme";
+import { markBack } from "../ui/direction";
 import moduleScreenStyles from "../components/ModuleScreenView.module.css";
 
 export interface ModuleRunnerScreenProps {
@@ -33,9 +36,44 @@ function ModuleRunnerBody({ moduleId }: ModuleRunnerScreenProps) {
   const moduleContent = content.modules[moduleId];
   const moduleNumber = MODULE_IDS.indexOf(moduleId) + 1;
   const kicker = `Module ${moduleNumber}: ${moduleContent.title}`;
+  // Looking back through a cleared module's lessons. Kept in component state only: it never
+  // touches saved progress, scores or unlocks, and leaving the module simply ends it.
+  const [revisitIndex, setRevisitIndex] = useState<number | null>(null);
+  const lastScreen = moduleContent.screens.length - 1;
+  const revisitStarted = useRef(false);
+
+  // Saved-progress steps get scroll and focus from the shell; local revisit steps need it here.
+  useEffect(() => {
+    if (revisitIndex === null && !revisitStarted.current) return;
+    revisitStarted.current = true;
+    window.scrollTo({ top: 0 });
+    document.querySelector<HTMLElement>("main [data-screen-heading]")?.focus({ preventScroll: true });
+  }, [revisitIndex]);
+
+  if (moduleState.phase === "cleared" && revisitIndex !== null) {
+    const index = Math.min(revisitIndex, lastScreen);
+    const screen = moduleContent.screens[index];
+    return (
+      <>
+        <ModuleScreenView
+          key={`revisit-${screen.id}`}
+          screen={screen}
+          track={moduleId}
+          kicker={`${kicker}: looking back`}
+          opening={index === 0}
+          onDone={() => setRevisitIndex(index < lastScreen ? index + 1 : null)}
+        />
+        <LessonSteps
+          index={index}
+          total={moduleContent.screens.length}
+          onPrevious={index > 0 ? () => { markBack(); setRevisitIndex(index - 1); } : undefined}
+        />
+      </>
+    );
+  }
 
   if (moduleState.phase === "content") {
-    const index = Math.min(moduleState.contentScreenIndex, moduleContent.screens.length - 1);
+    const index = Math.min(moduleState.contentScreenIndex, lastScreen);
     const screen = moduleContent.screens[index];
     return (
       <>
@@ -54,11 +92,18 @@ function ModuleRunnerBody({ moduleId }: ModuleRunnerScreenProps) {
             }
           }}
         />
-        <p className={moduleScreenStyles.lessonStep} role="img" aria-label={`Lesson step ${index + 1} of ${moduleContent.screens.length}`}>
-          {moduleContent.screens.map((_, i) => (
-            <span key={i} data-state={i < index ? "done" : i === index ? "now" : "next"} />
-          ))}
-        </p>
+        <LessonSteps
+          index={index}
+          total={moduleContent.screens.length}
+          onPrevious={
+            index > 0
+              ? () => {
+                  markBack();
+                  actions.advanceContent(moduleId, index - 1);
+                }
+              : undefined
+          }
+        />
       </>
     );
   }
@@ -82,6 +127,9 @@ function ModuleRunnerBody({ moduleId }: ModuleRunnerScreenProps) {
           current={questionIndex + 1}
           total={attempt.questionIds.length}
         />
+        <p className={screenStyles.resumeNote}>
+          You can leave and come back. You'll return to this question, and any answer you've picked stays locked.
+        </p>
         <div className="spaced-top">
           <QuestionCard
             key={question.id}
@@ -91,6 +139,9 @@ function ModuleRunnerBody({ moduleId }: ModuleRunnerScreenProps) {
             options={question.options.map((o) => ({ text: o.text, feedback: o.feedback }))}
             correctIndex={question.correctIndex}
             shuffleSeed={`${question.id}:${moduleState.attemptCount}`}
+            lockedSourceIndex={attempt.pending?.questionId === question.id ? attempt.pending.sourceIndex : null}
+            calm
+            onLock={(sourceIndex) => actions.lockAnswer(moduleId, question.id, sourceIndex)}
             onContinue={({ correct }) => actions.answerQuestion(moduleId, question.id, correct)}
           />
         </div>
@@ -108,7 +159,7 @@ function ModuleRunnerBody({ moduleId }: ModuleRunnerScreenProps) {
         variant="correction"
         heading={moduleContent.title}
         eyebrow="Quick correction"
-        kicker="A short detour"
+        kicker="A short detour. Nobody is honking."
         art={<Sign track={moduleId} size={88} />}
       >
         <p>Let's take another look at one idea before moving on.</p>
@@ -170,6 +221,32 @@ function ModuleRunnerBody({ moduleId }: ModuleRunnerScreenProps) {
       <Button variant={nextOpen || finalOpen ? "secondary" : "primary"} onClick={() => actions.goTo("courseMap")}>
         Back to Course Map
       </Button>
+      <Button variant="ghost" onClick={() => setRevisitIndex(0)}>
+        Look back through the lessons
+      </Button>
     </Milestone>
+  );
+}
+
+/** Lesson position plus the Previous control, in one row under every lesson screen. */
+function LessonSteps({ index, total, onPrevious }: { index: number; total: number; onPrevious?: () => void }) {
+  return (
+    <div className={moduleScreenStyles.lessonNav}>
+      {onPrevious ? (
+        <button type="button" className={moduleScreenStyles.previous} onClick={onPrevious}>
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+            <path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          Previous
+        </button>
+      ) : (
+        <span className={moduleScreenStyles.previousSpacer} aria-hidden="true" />
+      )}
+      <p className={moduleScreenStyles.lessonStep} role="img" aria-label={`Lesson step ${index + 1} of ${total}`}>
+        {Array.from({ length: total }, (_, i) => (
+          <span key={i} data-state={i < index ? "done" : i === index ? "now" : "next"} />
+        ))}
+      </p>
+    </div>
   );
 }

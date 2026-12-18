@@ -67,21 +67,41 @@ export function CourseMapScreen() {
   const next = stops.find((s) => s.status === "inProgress") ?? stops.find((s) => s.status === "available");
   const doneStops = stops.filter((s) => s.status === "cleared").length;
 
-  // The road paints itself up to the student's position, then the next stop's sign lands.
+  // How much of the route this browser tab has already watched being drawn. UI memory only
+  // (sessionStorage, cleared with the tab): it never touches saved progress.
+  const roadLength = (cleared: number) => Math.min(100, (cleared / stops.length) * 100 + 10);
+
   useMotion(
     ({ gsap }) => {
       const root = routeRef.current;
       if (!root) return;
+      const seen = readSeen();
+      writeSeen(doneStops);
       const done = root.querySelector(`.${styles.roadDone}`);
-      gsap.from(done, { drawSVG: "0%", duration: 0.9, ease: "paint", delay: 0.1 });
-      gsap.from(root.querySelectorAll(`.${styles.stop}`), {
-        x: -12,
-        opacity: 0,
-        duration: 0.4,
-        stagger: 0.06,
-        ease: "power3.out",
-        clearProps: "all",
-      });
+      const nextStop = root.querySelector(`.${styles.isNext}`);
+
+      if (seen === null) {
+        // First look this session: the road paints to your position and the stops deal in.
+        gsap.from(done, { drawSVG: "0%", duration: 0.7, ease: "paint", delay: 0.05 });
+        gsap.from(root.querySelectorAll(`.${styles.stop}`), {
+          x: -10,
+          opacity: 0,
+          duration: 0.32,
+          stagger: 0.045,
+          ease: "power3.out",
+          clearProps: "all",
+        });
+      } else if (doneStops > seen) {
+        // Back from clearing a stop: paint only the new stretch, settle the new badge,
+        // then bring the newly opened stop in. Everything else is already in place.
+        const from = (roadLength(seen) / roadLength(doneStops)) * 100;
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        tl.fromTo(done, { drawSVG: `0% ${from}%` }, { drawSVG: "0% 100%", duration: 0.6, ease: "paint" }, 0.1);
+        const clearedNow = root.querySelectorAll(`[data-status="cleared"] .${styles.status}`)[doneStops - 1];
+        if (clearedNow) tl.from(clearedNow, { scale: 0.6, opacity: 0, duration: 0.36, clearProps: "all" }, 0.45);
+        if (nextStop) tl.from(nextStop, { y: 10, opacity: 0, duration: 0.4, clearProps: "all" }, 0.6);
+      }
+      // Same progress as last look: no replay, the map is simply there.
     },
     [],
   );
@@ -131,6 +151,7 @@ export function CourseMapScreen() {
               <li key={stop.track} style={accentStyle(stop.track)}>
                 <button
                   type="button"
+                  data-status={stop.status}
                   className={[styles.stop, styles[stop.status], isNext ? styles.isNext : ""].join(" ")}
                   disabled={locked}
                   onClick={() => actions.goTo(stop.track)}
@@ -162,4 +183,23 @@ export function CourseMapScreen() {
       </div>
     </div>
   );
+}
+
+const SEEN_KEY = "aiLearnerLicence:mapSeen";
+
+function readSeen(): number | null {
+  try {
+    const raw = window.sessionStorage.getItem(SEEN_KEY);
+    return raw === null ? null : Number(raw);
+  } catch {
+    return null;
+  }
+}
+
+function writeSeen(value: number) {
+  try {
+    window.sessionStorage.setItem(SEEN_KEY, String(value));
+  } catch {
+    // Private mode or blocked storage: the map just plays its short first-look reveal.
+  }
 }

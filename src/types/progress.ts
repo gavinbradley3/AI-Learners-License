@@ -18,6 +18,14 @@ export interface ResolvedAnswer {
 export interface QuizAttemptState {
   questionIds: readonly string[];
   answers: readonly ResolvedAnswer[];
+  /**
+   * The option a student has picked for the current question but not yet continued past.
+   * Saved so that leaving (Home, Course Map, refresh) and coming back shows the same locked
+   * choice and its feedback, instead of a fresh question that could be answered again.
+   * `sourceIndex` is the authored option index, so it survives the display shuffle.
+   * Additive and optional: older saved progress loads with it undefined.
+   */
+  pending?: { questionId: string; sourceIndex: number } | null;
 }
 
 export type MasteryPhase = "content" | "quiz" | "corrections" | "review" | "cleared";

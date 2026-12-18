@@ -34,7 +34,10 @@ export function ResetProgressControl({ onReset }: ResetProgressControlProps) {
         aria-expanded={confirming}
         onClick={() => setConfirming((c) => !c)}
       >
-        {resetProgressCopy.buttonLabel}
+        {/* "Reset progress" on wide headers, "Reset" plus hidden text on phones. */}
+        <span>
+          Reset<span className={styles.long}> progress</span>
+        </span>
       </Button>
       {confirming && (
         <div className={styles.confirmRow} role="alertdialog" aria-label={resetProgressCopy.confirmLabel}>

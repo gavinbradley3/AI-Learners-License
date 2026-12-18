@@ -134,10 +134,11 @@ li {
    Motion. Every keyframe is an entrance or a confirmation, short, and
    transform/opacity only. The reduced-motion block removes all of it.
    --------------------------------------------------------------------------- */
+/* Rises on first arrival; travels sideways after a navigation (see AppShell data-dir). */
 @keyframes enter {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translate(var(--enter-x, 0px), var(--enter-y, 10px));
   }
   to {
     opacity: 1;
@@ -157,17 +158,25 @@ li {
 }
 
 @keyframes popIn {
-  0% {
+  from {
     opacity: 0;
     transform: scale(0.6);
   }
-  70% {
+  to {
     opacity: 1;
-    transform: scale(1.08);
+    transform: none;
   }
-  100% {
+}
+
+/* A question or card replacing the previous one in the same frame. */
+@keyframes enterStep {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--enter-x, 0px) * 0.8), var(--enter-y, 6px));
+  }
+  to {
     opacity: 1;
-    transform: scale(1);
+    transform: none;
   }
 }
 
@@ -186,19 +195,13 @@ li {
   }
 }
 
-@keyframes nudge {
-  0%,
-  100% {
-    transform: translateX(0);
+/* A picked answer presses into the page once, like a stamp going down. No shaking. */
+@keyframes pressIn {
+  from {
+    transform: translate(-3px, -3px);
   }
-  25% {
-    transform: translateX(-4px);
-  }
-  50% {
-    transform: translateX(3px);
-  }
-  75% {
-    transform: translateX(-2px);
+  to {
+    transform: none;
   }
 }
 
@@ -237,5 +240,16 @@ li {
   * {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+}
+
+/* Revealed sections print in their final state whatever the scroll position. */
+@media print {
+  [data-reveal] *,
+  [data-reveal]::before,
+  [data-reveal]::after {
+    opacity: 1 !important;
+    transform: none !important;
+    stroke-dashoffset: 0 !important;
   }
 }

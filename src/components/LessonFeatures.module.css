@@ -1,0 +1,278 @@
+/* ---- Four AI jobs: one role per row, each with its own mark ----------------- */
+.jobs {
+  list-style: none;
+  margin: var(--s-4) 0 0;
+  padding: 0;
+  max-width: 44rem;
+  border-top: 2px solid var(--ink);
+}
+
+.job {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(8rem, 12rem) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-3) 0;
+  border-bottom: 2px dashed var(--line-strong);
+}
+
+.jobIcon {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.45rem;
+  box-sizing: border-box;
+  border: var(--edge);
+  border-radius: var(--r-sm);
+  background: var(--accent-wash);
+  color: var(--ink);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.jobName {
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 850;
+  font-stretch: 78%;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.jobExample {
+  font-weight: 600;
+}
+
+[data-reveal="armed"] .job {
+  opacity: 0;
+  transform: translateX(-10px);
+}
+
+[data-reveal="shown"] .job {
+  transition:
+    opacity var(--t-base) var(--ease-out),
+    transform var(--t-base) var(--ease-out);
+  transition-delay: calc(var(--i) * 50ms);
+}
+
+@media (max-width: 34rem) {
+  .job {
+    grid-template-columns: 2.75rem minmax(0, 1fr);
+    row-gap: var(--s-1);
+  }
+
+  .jobExample {
+    grid-column: 2;
+  }
+}
+
+/* ---- Improve the prompt ------------------------------------------------------- */
+.anatomy {
+  display: grid;
+  gap: var(--s-4);
+  margin-top: var(--s-4);
+  max-width: 46rem;
+}
+
+.anatomyLabel {
+  margin: 0 0 var(--s-1);
+  font-family: var(--font-display);
+  font-size: var(--step--1);
+  font-weight: 800;
+  color: var(--text-2);
+}
+
+.weak,
+.better {
+  padding: var(--s-3) var(--s-4);
+  border: var(--edge);
+  border-radius: var(--r-md);
+  background: var(--paper);
+}
+
+.weak {
+  border-style: dashed;
+  border-color: var(--line-strong);
+}
+
+.weakText {
+  margin: 0;
+  font-size: var(--step-1);
+  color: var(--text-2);
+}
+
+.better {
+  box-shadow: var(--lift-sm);
+}
+
+.betterText {
+  margin: 0;
+  font-size: var(--step-1);
+  line-height: 1.55;
+}
+
+.part mark {
+  padding: 0.05em 0.1em;
+  border-radius: 3px;
+  color: inherit;
+  background: linear-gradient(var(--signal-wash), var(--signal-wash)) left / 100% 100% no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.partNum,
+.checkNum {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  margin-right: 0.25rem;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--signal);
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 900;
+  line-height: 1;
+  vertical-align: 0.2em;
+}
+
+/* Each part's highlight paints on in reading order, once. The text itself never moves. */
+[data-reveal="armed"] .part mark {
+  background-size: 0% 100%;
+}
+
+[data-reveal="armed"] .partNum {
+  opacity: 0;
+  transform: scale(0.6);
+}
+
+[data-reveal="shown"] .part mark {
+  transition: background-size 420ms var(--ease-out);
+  transition-delay: calc(var(--i) * 380ms + 150ms);
+}
+
+[data-reveal="shown"] .partNum {
+  transition:
+    opacity var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
+  transition-delay: calc(var(--i) * 380ms + 150ms);
+}
+
+.checklist {
+  margin-bottom: var(--s-5);
+}
+
+.checklist ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--s-2);
+}
+
+.checklist li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s-2);
+  font-weight: 600;
+}
+
+.checkNum {
+  flex-shrink: 0;
+  vertical-align: baseline;
+}
+
+/* ---- Privacy redaction ---------------------------------------------------------- */
+.redaction {
+  margin: var(--s-5) 0 0;
+  max-width: 40rem;
+  padding: var(--s-4);
+  border: var(--edge);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  box-shadow: var(--lift-sm);
+}
+
+.request {
+  margin: 0;
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: 1.6;
+}
+
+.secret {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.15em;
+}
+
+.bar {
+  position: absolute;
+  inset: 0.15em -0.05em;
+  border-radius: 3px;
+  background: var(--ink);
+  transform-origin: left center;
+}
+
+[data-reveal="armed"] .bar {
+  transform: scaleX(0);
+}
+
+/* The address is readable for a beat, then the bar goes over it. */
+[data-reveal="shown"] .bar {
+  transition: transform 360ms var(--ease-out) 900ms;
+}
+
+.redactionNote {
+  margin: var(--s-2) 0 0;
+  font-size: var(--step--1);
+  color: var(--text-2);
+}
+
+/* ---- Build a Better Request ----------------------------------------------------- */
+.composed {
+  margin: var(--s-4) 0 0;
+  padding: var(--s-3) var(--s-4);
+  border: var(--edge);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  animation: enterSoft var(--t-base) var(--ease-out) both;
+}
+
+.composedLabel {
+  display: block;
+  margin-bottom: var(--s-1);
+  font-family: var(--font-display);
+  font-size: var(--step--1);
+  font-weight: 800;
+  color: var(--text-2);
+}
+
+.composedText {
+  font-size: var(--step-1);
+  font-weight: 600;
+}
+
+.composedText mark {
+  padding: 0.05em 0.1em;
+  border-radius: 3px;
+  color: inherit;
+  background: linear-gradient(var(--signal), var(--signal)) left / 100% 100% no-repeat;
+  animation: markWipe 380ms var(--ease-out) 120ms both;
+}
+
+@keyframes markWipe {
+  from {
+    background-size: 0% 100%;
+  }
+}
+
+@media print {
+  .bar {
+    transform: none !important;
+  }
+}

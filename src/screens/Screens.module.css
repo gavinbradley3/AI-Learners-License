@@ -80,12 +80,22 @@
 }
 
 .facts li {
+  animation: enterSoft var(--t-base) var(--ease-out) both;
+  animation-delay: 420ms;
   padding: var(--s-4);
   border: var(--edge);
   border-radius: var(--r-md);
   background: var(--paper);
   font-weight: 600;
   line-height: 1.35;
+}
+
+.facts li:nth-child(2) {
+  animation-delay: 470ms;
+}
+
+.facts li:nth-child(3) {
+  animation-delay: 520ms;
 }
 
 .facts strong {
@@ -179,4 +189,11 @@
 .note {
   font-size: var(--step--1);
   color: var(--text-3);
+}
+
+.resumeNote {
+  margin: var(--s-3) 0 0;
+  font-size: var(--step--1);
+  color: var(--text-3);
+  max-width: var(--measure);
 }

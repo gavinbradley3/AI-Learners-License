@@ -103,15 +103,6 @@
   outline-offset: 6px;
 }
 
-.sheen {
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-  background: linear-gradient(105deg, transparent 35%, color-mix(in oklch, var(--paper) 70%, transparent) 50%, transparent 65%);
-  transform: translateX(-120%);
-}
-
 .band {
   display: flex;
   align-items: center;
@@ -328,7 +319,4 @@
     max-width: 100%;
   }
 
-  .sheen {
-    display: none;
-  }
 }

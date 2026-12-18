@@ -39,24 +39,25 @@
 }
 
 @media (hover: hover) {
-  .choice:hover:not(:disabled) {
+  .choice:hover:not(:disabled):not([aria-disabled="true"]) {
     transform: translate(-2px, -2px);
     box-shadow: 4px 4px 0 var(--ink);
     background: var(--signal-wash);
   }
 
-  .choice:hover:not(:disabled) .letter {
+  .choice:hover:not(:disabled):not([aria-disabled="true"]) .letter {
     background: var(--signal);
   }
 }
 
-.choice:active:not(:disabled) {
+.choice:active:not(:disabled):not([aria-disabled="true"]) {
   transition-duration: var(--t-press);
   transform: translate(2px, 2px);
   box-shadow: 0 0 0 var(--ink);
 }
 
-.choice:disabled {
+.choice:disabled,
+.choice[aria-disabled="true"] {
   cursor: default;
 }
 
@@ -102,6 +103,7 @@
 }
 
 .correct {
+  animation: pressIn 180ms var(--ease-out) 1;
   border-color: var(--go-deep);
   background: var(--go-wash);
   box-shadow: 3px 3px 0 var(--go-deep);
@@ -117,7 +119,7 @@
   border-color: var(--stop-deep);
   background: var(--stop-wash);
   box-shadow: 3px 3px 0 var(--stop-deep);
-  animation: nudge 320ms var(--ease-out) 1;
+  animation: pressIn 180ms var(--ease-out) 1;
 }
 
 .incorrect .letter {
@@ -219,4 +221,8 @@
   .statusTag {
     margin-left: calc(2.25rem + var(--s-4));
   }
+}
+
+.calm .item {
+  animation: none;
 }

@@ -99,8 +99,9 @@ src/
 The look is a "learner licence" road-sign system: signal-yellow plates, ink text, one sign shape per module. Tokens live in `src/styles/tokens.css` (OKLCH colours, type scale, spacing, motion durations).
 
 - **Fonts** are self-hosted through `@fontsource-variable` (Archivo for display, Atkinson Hyperlegible Next for body). No requests leave the site for fonts.
-- **Illustrations** in `src/assets/art/` were generated with Ideogram V3 on fal.ai and then cropped and compressed. No text in them carries meaning; every heading and label stays in the UI.
-- **Motion** uses CSS keyframes. GSAP (with SplitText, DrawSVG and CustomEase) loads lazily for the course-map road, the module stamp and the licence reveal. When a browser asks for reduced motion, the CSS animations stop and GSAP never runs.
+- **Illustrations** in `src/assets/art/` were generated with Ideogram V3 on fal.ai and then cropped and compressed. No text in them carries meaning; every heading and label stays in the UI. `src/assets/art/MANIFEST.md` lists each image's prompt, purpose and screen. Nothing calls fal at runtime.
+- **Motion** uses CSS keyframes. GSAP (with SplitText, DrawSVG and CustomEase) loads lazily for the course-map road, the module stamp and the licence reveal. When a browser asks for reduced motion, the CSS animations stop and GSAP never runs. One motion language runs through the course (advance, check, clear, continue): control feedback 100 to 180ms, question steps about 240ms, page steps 250 to 400ms, the module stamp about 520ms, the licence reveal about 1.3s. Only transforms and opacity animate.
+- **Navigation**: the site name returns home, a Course map button appears once a student has started, lesson screens have Previous, and cleared modules can be looked back through without touching progress. In marked challenges an answer locks on the first pick and stays locked if the student leaves or reloads (`pending` in `src/types/progress.ts`), so navigation can never buy a second try.
 
 Content, mastery logic, persistence, and UI are kept as separate concerns per `CLAUDE.md`. The quiz-selection and mastery engine (`src/logic/`) and the persistence layer (`src/storage/`) are pure/testable and have no dependency on React.
 
