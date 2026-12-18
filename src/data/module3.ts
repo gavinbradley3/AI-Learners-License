@@ -162,7 +162,7 @@ export const module3: ModuleContent = {
           id: "M3-8-5",
           prompt: "“Explain this definition from my teacher's handout in simpler words.”",
           correctIndex: 0,
-          feedback: "Right — this only rephrases material from a source you already have, so you can quickly compare it against the original if anything seems off.",
+          feedback: "Right. This only rephrases material from a source you already have, so you can compare it against the original if anything seems off.",
         },
       ],
       continueLabel: "Continue",
@@ -346,8 +346,8 @@ export const module3: ModuleContent = {
           feedback: "A newer answer is not more likely to be correct. AI can be wrong on any try.",
         },
         {
-          text: "Ask a third time and use the year that comes up twice",
-          feedback: "Getting the same year twice from the same AI is still not an outside check.",
+          text: "Check which year AI sounds more sure about, and use that one",
+          feedback: "How confident AI sounds is not evidence. You need a source outside the AI.",
         },
         {
           text: "Your question was unclear, so reword it and trust the next one",

@@ -341,18 +341,18 @@ export const finalChallengeBank: readonly FinalQuestion[] = [
     id: "F11",
     category: "verification",
     pattern: "best_next_move",
-    stem: "AI gives one answer to a science question. Your class textbook, printed ten years ago, gives a different one. What is the best next move?",
+    stem: "AI gives one answer to a science question. Your class textbook gives a different one. What is the best next move?",
     options: [
       {
-        text: "Go with AI, since the textbook is old and AI has more recent information.",
+        text: "Go with AI, since it has newer information than a printed book.",
         feedback: "Newer isn't the same as correct. AI can be wrong or out of date too.",
       },
       {
-        text: "Go with the textbook, since your teacher chose it for the class.",
-        feedback: "The textbook is a good place to start, but an older book can be out of date. The disagreement needs checking.",
+        text: "Go with whichever answer gives more detail and sounds more sure.",
+        feedback: "Detail and confidence aren't evidence. A disagreement is a reason to check, not to pick.",
       },
       {
-        text: "Check a current, reliable source, and ask your teacher if still unsure.",
+        text: "Look into it with another reliable source, and ask your teacher if unsure.",
         feedback: "Right. A disagreement is a reason to investigate, not a reason to guess which one to trust.",
       },
       {

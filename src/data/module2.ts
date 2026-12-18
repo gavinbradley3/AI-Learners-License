@@ -138,7 +138,7 @@ export const module2: ModuleContent = {
           feedback: "An explanation helps when you don't understand something. Before a test, you also need to practise remembering.",
         },
         {
-          label: "…quiz me one question at a time.",
+          label: "…quiz me one question at a time and check it.",
           feedback: "This makes you retrieve the answer yourself, which is what studying is for.",
         },
       ],
@@ -299,8 +299,8 @@ export const module2: ModuleContent = {
           feedback: "Finding the main facts is the research your teacher wants you to do.",
         },
         {
-          text: "“Write a heading and topic sentence for each part of my project.”",
-          feedback: "Topic sentences are part of the writing, so this goes past planning.",
+          text: "“Write the opening sentence for each part of my project.”",
+          feedback: "Opening sentences are part of the writing, so this goes past planning.",
         },
       ],
       correctIndex: 0,
@@ -394,8 +394,8 @@ export const module2: ModuleContent = {
           feedback: "You have to recall and explain it yourself, then you find out exactly what to review.",
         },
         {
-          text: "“Write five practice questions and their answers for me.”",
-          feedback: "Practice questions help only if you answer them first. With the answers attached, it becomes reading.",
+          text: "“Give me the five key facts about the water cycle to memorize.”",
+          feedback: "Memorizing a list can help later, but you start by reading AI's version instead of recalling what you know.",
         },
       ],
       correctIndex: 2,

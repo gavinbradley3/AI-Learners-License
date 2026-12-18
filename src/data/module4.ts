@@ -56,7 +56,7 @@ export const module4: ModuleContent = {
         },
         {
           label: "AI suggests an order for the ideas you already wrote down",
-          feedback: "Use the permission you were actually given, not a bigger version of it.",
+          feedback: "Right. Putting ideas you already wrote into order is the planning help your teacher allowed.",
         },
         {
           label: "AI adds a few key points to fill gaps in your outline",
@@ -149,7 +149,7 @@ export const module4: ModuleContent = {
             "Teacher says AI is allowed to explain difficult vocabulary. Student asks AI to write the assignment conclusion.",
           choiceLabels: ["Outside the boundary", "Inside the boundary"],
           correctIndex: 0,
-          feedback: "Permission for one specific use (vocabulary) isn't permission for every use — writing the conclusion goes beyond it.",
+          feedback: "Permission for one specific use (vocabulary) isn't permission for every use. Writing the conclusion goes beyond it.",
         },
         {
           id: "M4-8-2",
@@ -257,8 +257,8 @@ export const module4: ModuleContent = {
       stem: "You are asking AI for help with a project about getting around your community. Which detail should you leave out of your request?",
       options: [
         {
-          text: "Your city's name, so AI can suggest local history topics",
-          feedback: "A city is shared by thousands of people. Naming it does not point to you personally.",
+          text: "Your project topic, so AI can suggest questions to explore",
+          feedback: "Your project topic is general. It does not identify you or anyone else.",
         },
         {
           text: "Your grade level, so AI explains things at the right level",
