@@ -8,6 +8,7 @@ import { useCourseActions } from "../state/useCourseActions";
 import { accentStyle } from "../ui/theme";
 import { hasStarted, resumeTarget } from "../logic/navigation";
 import { useReveal } from "../ui/reveal";
+import { useScrollRoad, useScrollRoute } from "../ui/scrollRoad";
 import styles from "./WelcomeScreen.module.css";
 
 export function WelcomeScreen() {
@@ -16,6 +17,8 @@ export function WelcomeScreen() {
   const words = welcome.heading.split(" ");
   const returning = hasStarted(state);
   const [routeRef, routeReveal] = useReveal<HTMLOListElement>(0.35);
+  const scrollRoute = useScrollRoute();
+  useScrollRoad(routeRef, scrollRoute, `.${styles.roadPaint}`, `.${styles.stopSign}`);
   const target = resumeTarget(state);
   const continueLabel =
     target === "courseMap"
@@ -88,21 +91,27 @@ export function WelcomeScreen() {
         <h2 id="route-heading" className={styles.routeHeading}>
           Five stops to your licence
         </h2>
-        <ol className={styles.stops} ref={routeRef} data-reveal={routeReveal}>
+        <ol className={styles.stops} ref={routeRef} data-reveal={scrollRoute ? "scroll" : routeReveal}>
           {/* The road between the signs: horizontal on wide screens, vertical on narrow ones. */}
           <li className={styles.road} aria-hidden="true">
-            <span className={styles.roadBar} />
+            <span className={styles.roadBar}>
+              <span className={styles.roadPaint} />
+            </span>
           </li>
           {MODULE_IDS.map((id, i) => (
             <li key={id} style={{ ...accentStyle(id), ["--i" as string]: i }}>
-              <Sign track={id} size={52} />
+              <span className={styles.stopSign}>
+                <Sign track={id} size={52} />
+              </span>
               <span className={styles.stopNum}>Module {i + 1}</span>
               <span className={styles.stopTitle}>{content.modules[id].title}</span>
               <span className={styles.stopMeta}>{content.modules[id].targetTime}</span>
             </li>
           ))}
           <li style={{ ...accentStyle("final"), ["--i" as string]: 4 }}>
-            <Sign track="final" size={52} />
+            <span className={styles.stopSign}>
+              <Sign track="final" size={52} />
+            </span>
             <span className={styles.stopNum}>Road test</span>
             <span className={styles.stopTitle}>Final Challenge</span>
             <span className={styles.stopMeta}>6–8 min</span>
