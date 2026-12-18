@@ -35,6 +35,32 @@ describe("QuestionCard", () => {
     expect(onContinue).toHaveBeenCalledWith({ correct: false });
   });
 
+  it("keeps keyboard focus on the page flow when a choice locks", async () => {
+    const user = userEvent.setup();
+    const onContinue = vi.fn();
+    render(<QuestionCard prompt="Pick one" options={options} correctIndex={1} onContinue={onContinue} />);
+
+    // A new question takes focus when nothing else holds it.
+    expect(screen.getByText("Pick one")).toHaveFocus();
+
+    await user.keyboard("{Tab}");
+    const [optionA, optionB] = screen.getAllByRole("button");
+    expect(optionA).toHaveFocus();
+    await user.keyboard(" ");
+
+    // The picked answer is locked but still focusable; the others are disabled.
+    expect(optionA).not.toBeDisabled();
+    expect(optionA).toHaveAttribute("aria-disabled", "true");
+    expect(optionB).toBeDisabled();
+    // Focus moves on to Continue instead of falling back to the page.
+    expect(screen.getByRole("button", { name: "Continue" })).toHaveFocus();
+
+    // Pressing the locked answer again changes nothing.
+    await user.click(optionA);
+    expect(screen.getAllByText("Feedback A")).toHaveLength(1);
+    expect(onContinue).not.toHaveBeenCalled();
+  });
+
   it("ignores a double-click on Continue", async () => {
     const user = userEvent.setup();
     const onContinue = vi.fn();

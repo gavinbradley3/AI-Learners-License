@@ -18,6 +18,7 @@ function viewKeyFor(state: ProgressState): string {
     : state.screen === "final"
       ? state.final
       : null;
+  if (state.screen === "preCheck") return `preCheck:${state.preCheck.status}:${state.preCheck.answers.length}`;
   if (!track) return state.screen;
   return [
     state.screen,

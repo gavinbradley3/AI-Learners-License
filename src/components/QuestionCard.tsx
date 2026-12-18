@@ -69,6 +69,15 @@ export function QuestionCard({
   const hasContinuedRef = useRef(false);
   const continueRef = useRef<HTMLDivElement>(null);
   const restored = useRef(lockedSourceIndex !== null);
+  const promptRef = useRef<HTMLParagraphElement>(null);
+
+  // A new question replaces the Continue button that was just pressed. If that left focus
+  // on the page itself, put it on the new question so keyboard and screen-reader users
+  // continue from here instead of from the top of the page.
+  useEffect(() => {
+    const active = document.activeElement;
+    if (!active || active === document.body) promptRef.current?.focus({ preventScroll: true });
+  }, []);
 
   // Whole option objects move together, so feedback stays attached to its own answer.
   const presented = useMemo(
@@ -96,6 +105,8 @@ export function QuestionCard({
   useEffect(() => {
     if (selectedIndex === null || restored.current) return;
     const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    // Focus goes to Continue, the next step; the feedback is announced by its live region.
+    continueRef.current?.querySelector("button")?.focus({ preventScroll: true });
     continueRef.current?.scrollIntoView?.({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
   }, [selectedIndex]);
 
@@ -115,7 +126,9 @@ export function QuestionCard({
           <ContextBlocks blocks={context} />
         </div>
       ) : null}
-      <p className={styles.prompt}>{prompt}</p>
+      <p className={styles.prompt} ref={promptRef} tabIndex={-1}>
+        {prompt}
+      </p>
       <ChoiceList
         options={presented.options.map((o) => o.text)}
         selectedIndex={selectedIndex}

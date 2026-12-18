@@ -35,3 +35,12 @@
     box-shadow: var(--lift-sm);
   }
 }
+
+/* Short and narrow, as at 200% zoom on a Chromebook: the illustration becomes a banner,
+   so the heading (where focus lands on a new screen) is still on the first screen. */
+@media (max-width: 760px) and (max-height: 560px) {
+  .frame {
+    aspect-ratio: auto;
+    height: 34vh;
+  }
+}

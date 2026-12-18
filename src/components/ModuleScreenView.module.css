@@ -91,15 +91,21 @@
   border-radius: 50%;
 }
 
-/* Lanes arrive from their own side, then their items settle one by one. */
+/* The comparison arrives as one piece; inside it each lane slides from its own side,
+   then its items settle one by one. The box never shows empty. */
+.lanes {
+  animation: enterSoft 240ms var(--ease-out) both;
+  animation-delay: 120ms;
+}
+
 .lane {
-  animation: laneIn 320ms var(--ease-out) both;
-  animation-delay: 140ms;
+  animation: laneIn 300ms var(--ease-out) both;
+  animation-delay: 120ms;
 }
 
 .lane[data-lane="1"] {
   --lane-x: 16px;
-  animation-delay: 220ms;
+  animation-delay: 180ms;
 }
 
 .lane li {
@@ -109,16 +115,15 @@
 }
 
 .lane[data-lane="0"] li {
-  animation-delay: calc(260ms + var(--j, 0) * 45ms);
+  animation-delay: calc(200ms + var(--j, 0) * 40ms);
 }
 
 .lane[data-lane="1"] li {
-  animation-delay: calc(340ms + var(--j, 0) * 45ms);
+  animation-delay: calc(260ms + var(--j, 0) * 40ms);
 }
 
 @keyframes laneIn {
   from {
-    opacity: 0;
     transform: translateX(var(--lane-x, -16px));
   }
 }

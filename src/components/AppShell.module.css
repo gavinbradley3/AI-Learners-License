@@ -24,7 +24,8 @@
   display: flex;
   align-items: center;
   gap: var(--s-3);
-  min-width: 0;
+  /* Never narrower than its own words: the route column gives way instead. */
+  min-width: max-content;
   min-height: var(--touch);
   padding: 0 var(--s-2) 0 0;
   border: 0;
@@ -145,6 +146,8 @@
 }
 
 .mapLink {
+  flex-shrink: 0;
+  white-space: nowrap;
   display: inline-flex;
   align-items: center;
   gap: var(--s-2);
@@ -170,6 +173,10 @@
     background: var(--signal-wash);
     transform: translate(-1px, -1px);
   }
+}
+
+.mapLink svg {
+  flex-shrink: 0;
 }
 
 .mapLink:active {
@@ -228,6 +235,14 @@
   }
 }
 
+/* At 200% zoom on a Chromebook (about 683px) the full name and the route no longer fit
+   side by side, so the wordmark shortens before anything can overlap. */
+@media (max-width: 820px) {
+  .wordmark span {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
   .header {
     grid-template-columns: auto 1fr auto;
@@ -256,6 +271,14 @@
 @media (max-width: 380px) {
   .wordmark {
     display: none;
+  }
+
+  .header {
+    padding-inline: var(--s-2);
+  }
+
+  .controls {
+    gap: var(--s-1);
   }
 }
 

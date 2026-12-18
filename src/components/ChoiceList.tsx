@@ -46,7 +46,10 @@ export function ChoiceList({ options, selectedIndex, correctIndex, onSelect, lay
             <button
               type="button"
               className={classes}
-              disabled={locked}
+              // The picked answer stays focusable (aria-disabled) so keyboard focus is not
+              // thrown back to the page when the choice locks; the others are disabled.
+              disabled={locked && !isSelected}
+              aria-disabled={locked && isSelected ? true : undefined}
               onClick={() => {
                 if (!locked) onSelect(index);
               }}
