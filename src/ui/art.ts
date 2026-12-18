@@ -13,7 +13,7 @@ function url(name: string): string {
   return u;
 }
 
-export type ArtKey = Track | "hero";
+export type ArtKey = Track | "hero" | "struggle" | "privacy";
 
 export interface ArtSource {
   src: string;
@@ -34,6 +34,10 @@ const ALT: Record<ArtKey, string> = {
     "A student checks a printed page with a magnifying glass, next to a laptop's confident answer and a stack of library books.",
   module4: "A barrier gate across a desk road, between an assignment checklist and a phone showing a padlock.",
   final: "A course of traffic cones laid out on a desk, leading to a finish line.",
+  struggle:
+    "A small red car takes a tight bend in a road painted across a desk, between a stack of textbooks and a laptop, on its way to a flag.",
+  privacy:
+    "A striped barrier blocks a road leading into a laptop. A hand pulls back a blank name tag and a set of house keys before they reach it.",
 };
 
 export function art(key: ArtKey): ArtSource {

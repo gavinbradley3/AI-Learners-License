@@ -17,6 +17,8 @@ export function useCourseActions() {
         dispatch({ type: "MASTERY", track, action: { kind: "advanceContent", index } }),
       startQuiz: (track: MasteryTrack) =>
         dispatch({ type: "MASTERY", track, action: { kind: "startQuiz" } }),
+      lockAnswer: (track: MasteryTrack, questionId: string, sourceIndex: number) =>
+        dispatch({ type: "MASTERY", track, action: { kind: "lockAnswer", questionId, sourceIndex } }),
       answerQuestion: (track: MasteryTrack, questionId: string, correct: boolean) =>
         dispatch({
           type: "MASTERY",

@@ -19,7 +19,7 @@ export interface MotionKit {
 let kit: MotionKit | null = null;
 let loading: Promise<MotionKit | null> | null = null;
 
-function motionAllowed(): boolean {
+export function motionAllowed(): boolean {
   if (typeof window === "undefined" || typeof window.matchMedia !== "function") return false;
   if (navigator.userAgent.includes("jsdom")) return false;
   return !window.matchMedia("(prefers-reduced-motion: reduce)").matches;

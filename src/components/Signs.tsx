@@ -115,8 +115,12 @@ export function LearnerPlate({ size = 36 }: { size?: number }) {
    --------------------------------------------------------------------------- */
 
 const CHECK_ICONS: ReactNode[] = [
-  // Allowed? A permission tick in a ring
-  <path key="a" d="M14 25 L21 32 L35 17" />,
+  // Allowed? The assignment instructions on a clipboard (a question, never a pass mark)
+  <g key="a">
+    <rect x="15" y="14" width="20" height="25" rx="2.5" />
+    <path d="M21 14 V11 H29 V14" />
+    <path d="M20 23 H30 M20 29 H27" />
+  </g>,
   // Goal? A target
   <g key="g">
     <circle cx="25" cy="25" r="12" />

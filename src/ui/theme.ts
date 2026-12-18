@@ -35,3 +35,19 @@ export const SCREEN_DIAGRAMS: Record<string, "fiveCheck3" | "fiveCheck5" | "stop
   "M3-4": "stopCheckConfirm",
   "M2-5": "helpLevels",
 };
+
+/** Lesson screens that carry a scene illustration of their own (from src/assets/art). */
+export const SCREEN_ART: Record<string, "struggle" | "privacy"> = {
+  "M1-3": "struggle",
+  "M4-4": "privacy",
+};
+
+/**
+ * Lesson screens with a dedicated presentation. The words still come from src/data; this
+ * only chooses how they are laid out. A screen whose data no longer fits falls back to
+ * the plain layout.
+ */
+export const SCREEN_FEATURES: Record<string, "promptAnatomy" | "redaction"> = {
+  "M2-3": "promptAnatomy",
+  "M4-4": "redaction",
+};

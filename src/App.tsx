@@ -7,6 +7,7 @@ import { MODULE_IDS } from "./types";
 import type { AppScreen, ProgressState } from "./types";
 import type { RouteStop } from "./components/AppShell";
 import type { Track } from "./ui/theme";
+import { offersCourseMap } from "./logic/navigation";
 
 const PROGRESS_SCREENS: readonly AppScreen[] = ["courseMap", ...MODULE_IDS, "final"];
 
@@ -55,7 +56,14 @@ function CourseRoot() {
     : undefined;
 
   return (
-    <AppShell route={route} viewKey={viewKeyFor(state)} onReset={actions.reset}>
+    <AppShell
+      route={route}
+      viewKey={viewKeyFor(state)}
+      onReset={actions.reset}
+      onHome={() => actions.goTo("welcome")}
+      onCourseMap={offersCourseMap(state) ? () => actions.goTo("courseMap") : undefined}
+      onStop={(track) => actions.goTo(track)}
+    >
       <Screen screen={state.screen} />
     </AppShell>
   );

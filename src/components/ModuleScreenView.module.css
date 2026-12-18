@@ -91,6 +91,38 @@
   border-radius: 50%;
 }
 
+/* Lanes arrive from their own side, then their items settle one by one. */
+.lane {
+  animation: laneIn 320ms var(--ease-out) both;
+  animation-delay: 140ms;
+}
+
+.lane[data-lane="1"] {
+  --lane-x: 16px;
+  animation-delay: 220ms;
+}
+
+.lane li {
+  animation: enter 220ms var(--ease-out) both;
+  --enter-x: 0px;
+  --enter-y: 6px;
+}
+
+.lane[data-lane="0"] li {
+  animation-delay: calc(260ms + var(--j, 0) * 45ms);
+}
+
+.lane[data-lane="1"] li {
+  animation-delay: calc(340ms + var(--j, 0) * 45ms);
+}
+
+@keyframes laneIn {
+  from {
+    opacity: 0;
+    transform: translateX(var(--lane-x, -16px));
+  }
+}
+
 /* ---- Notes and sections ---------------------------------------------------- */
 .note {
   margin: var(--s-5) 0 0;
@@ -155,7 +187,42 @@
 .deckCard {
   position: relative;
   z-index: 1;
-  animation: dealIn var(--t-base) var(--ease-out) both;
+  animation: dealIn 260ms var(--ease-out) both;
+}
+
+@media (min-width: 40rem) {
+  .deckCard {
+    min-height: var(--deck-min, 0);
+  }
+}
+
+/* The answered card slides off to the left as the next one rises from the stack. */
+.deckLeaving {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 0;
+  right: 0;
+  overflow: hidden;
+  padding: var(--s-5);
+  border: var(--edge);
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  box-shadow: var(--lift-sm);
+  pointer-events: none;
+  animation: dealOut 240ms var(--ease-out) both;
+}
+
+.deckLeaving p {
+  margin: 0;
+  font-weight: 700;
+}
+
+@keyframes dealOut {
+  to {
+    opacity: 0;
+    transform: translate(-56px, -4px) rotate(-3deg);
+  }
 }
 
 .deckCard:focus-visible {
@@ -163,10 +230,11 @@
   border-radius: var(--r-lg);
 }
 
+/* The next card rises out of the stack into the top slot. */
 @keyframes dealIn {
   from {
     opacity: 0;
-    transform: translate(18px, 10px) rotate(1.2deg);
+    transform: translateY(14px) scale(0.98);
   }
   to {
     opacity: 1;
@@ -261,11 +329,61 @@
 
 /* Lesson position: small lane dashes under the page, so a student always
    knows how far through the module's lesson they are. */
-.lessonStep {
+.lessonNav {
   display: flex;
-  gap: 5px;
+  align-items: center;
+  gap: var(--s-4);
   margin: var(--s-7) auto 0;
   max-width: 54rem;
+}
+
+.previous {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1);
+  flex-shrink: 0;
+  min-height: var(--touch);
+  padding: 0 var(--s-3) 0 var(--s-2);
+  border: 2px solid var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--step--1);
+  cursor: pointer;
+  transition:
+    border-color var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .previous:hover {
+    border-color: var(--ink);
+  }
+  .previous:hover svg {
+    transform: translateX(-2px);
+  }
+}
+
+.previous svg {
+  transition: transform var(--t-fast) var(--ease-out);
+}
+
+.previous:active {
+  transition-duration: var(--t-press);
+  transform: translateX(-2px);
+}
+
+.previousSpacer {
+  display: none;
+}
+
+.lessonStep {
+  flex: 1;
+  display: flex;
+  gap: 5px;
+  margin: 0;
 }
 
 .lessonStep span {

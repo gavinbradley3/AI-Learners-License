@@ -5,6 +5,7 @@ import { QuestionCard } from "../components/QuestionCard";
 import { CorrectionCard } from "../components/CorrectionCard";
 import { finalIntro, finalRetry } from "../data/copy";
 import { useCourse } from "../state/CourseContext";
+import screenStyles from "./Screens.module.css";
 import { useCourseActions } from "../state/useCourseActions";
 import { PATTERN_LABELS, type FinalQuestion } from "../types";
 import { ArtImage } from "../components/ArtImage";
@@ -44,7 +45,7 @@ function FinalChallengeBody() {
         variant="teaching"
         eyebrow="Before you start"
         heading={finalIntro.heading}
-        kicker="Stop 5: the road test"
+        kicker="Stop 5: the road test. No parallel parking."
         art={<ArtImage name="final" priority />}
         artWide
       >
@@ -99,6 +100,9 @@ function FinalChallengeBody() {
           current={questionIndex + 1}
           total={attempt.questionIds.length}
         />
+        <p className={screenStyles.resumeNote}>
+          You can leave and come back. You'll return to this situation, and any answer you've picked stays locked.
+        </p>
         <div className="spaced-top">
           <QuestionCard
             key={question.id}
@@ -108,6 +112,9 @@ function FinalChallengeBody() {
             options={question.options.map((o) => ({ text: o.text, feedback: o.feedback }))}
             correctIndex={question.correctIndex}
             shuffleSeed={`${question.id}:${finalState.attemptCount}`}
+            lockedSourceIndex={attempt.pending?.questionId === question.id ? attempt.pending.sourceIndex : null}
+            calm
+            onLock={(sourceIndex) => actions.lockAnswer("final", question.id, sourceIndex)}
             onContinue={({ correct }) => actions.answerQuestion("final", question.id, correct)}
           />
         </div>
@@ -125,7 +132,7 @@ function FinalChallengeBody() {
         variant="correction"
         heading="Final Challenge"
         eyebrow="Quick correction"
-        kicker="A short detour"
+        kicker="A short detour. Nobody is honking."
         art={<Sign track="final" size={88} />}
       >
         <p>Let's take another look at one idea before moving on.</p>
@@ -152,7 +159,7 @@ function FinalChallengeBody() {
         variant="correction"
         eyebrow="Not cleared yet"
         heading="Almost there"
-        kicker="Back to the start line"
+        kicker="Back to the start line. You know the road better now."
         art={<Sign track="final" size={104} />}
       >
         <p className={styles.lead}>{finalRetry.message}</p>

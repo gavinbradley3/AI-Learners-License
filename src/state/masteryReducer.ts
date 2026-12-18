@@ -5,6 +5,7 @@ import type { MasteryEngine } from "./masteryEngine";
 export type MasteryAction =
   | { kind: "advanceContent"; index: number }
   | { kind: "startQuiz" }
+  | { kind: "lockAnswer"; questionId: string; sourceIndex: number }
   | { kind: "answerQuestion"; questionId: string; correct: boolean }
   | { kind: "clearCorrection"; questionId: string };
 
@@ -38,8 +39,27 @@ export function masteryReducer(
       };
     }
 
+    case "lockAnswer": {
+      const attempt = state.currentAttempt;
+      if (state.phase !== "quiz" || !attempt) return state;
+      // Only the question on screen can be locked, and only once: a second pick is ignored.
+      if (attempt.questionIds[attempt.answers.length] !== action.questionId) return state;
+      if (attempt.pending?.questionId === action.questionId) return state;
+      return {
+        ...state,
+        currentAttempt: {
+          ...attempt,
+          pending: { questionId: action.questionId, sourceIndex: action.sourceIndex },
+        },
+      };
+    }
+
     case "answerQuestion": {
       if (!state.currentAttempt) return state;
+      // Rapid double clicks can deliver the same answer twice; only the current question counts.
+      if (state.currentAttempt.questionIds[state.currentAttempt.answers.length] !== action.questionId) {
+        return state;
+      }
       const answers = [
         ...state.currentAttempt.answers,
         { questionId: action.questionId, correct: action.correct },
@@ -49,7 +69,7 @@ export function masteryReducer(
         : [...state.seenQuestionIds, action.questionId];
 
       if (answers.length < state.currentAttempt.questionIds.length) {
-        return { ...state, seenQuestionIds, currentAttempt: { ...state.currentAttempt, answers } };
+        return { ...state, seenQuestionIds, currentAttempt: { ...state.currentAttempt, answers, pending: null } };
       }
 
       // Attempt complete: score it and build the correction queue.
@@ -76,7 +96,7 @@ export function masteryReducer(
       return {
         ...base,
         phase: "corrections",
-        currentAttempt: { ...state.currentAttempt, answers },
+        currentAttempt: { ...state.currentAttempt, answers, pending: null },
         correctionQueue,
       };
     }

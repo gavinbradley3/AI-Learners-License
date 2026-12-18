@@ -49,9 +49,9 @@ export function LicenceScreen() {
     if (revealed) cardRef.current?.focus({ preventScroll: false });
   }, [revealed]);
 
-  // The reveal: the card is handed over, the title prints letter by letter, the seal
-  // ring draws, the tick is stamped, and a single sheen crosses the card. Under 1.6s,
-  // and the buttons below are usable from the first frame.
+  // The reveal, one sequence of about 1.3s: the card is handed over, the title prints, the
+  // seal ring draws and the tick is stamped. No tilt and no glare. The buttons below are
+  // usable from the first frame, and printing shows the finished card (see the print CSS).
   useMotion(
     ({ gsap, SplitText }) => {
       const card = cardRef.current;
@@ -61,13 +61,12 @@ export function LicenceScreen() {
       const split = title ? SplitText.create(title, { type: "chars", aria: "auto" }) : null;
       gsap
         .timeline()
-        .from(card, { y: 48, rotate: -3, opacity: 0, duration: 0.6, ease: "expo.out" })
-        .from(split?.chars ?? [], { yPercent: 60, opacity: 0, duration: 0.35, stagger: 0.018, ease: "power3.out" }, "-=0.3")
-        .from(q(styles.sealRing), { drawSVG: "0%", duration: 0.6, ease: "paint" }, "-=0.2")
-        .from(q(styles.sealText), { opacity: 0, rotate: -40, svgOrigin: "60 60", duration: 0.5, ease: "expo.out" }, "<")
-        .from(q(styles.sealTick), { drawSVG: "0%", duration: 0.28, ease: "power2.in" }, "-=0.1")
-        .from(card.querySelectorAll(`.${styles.skillsList} li`), { x: -10, opacity: 0, duration: 0.3, stagger: 0.05, ease: "power3.out" }, "-=0.6")
-        .fromTo(q(styles.sheen), { xPercent: -120 }, { xPercent: 120, duration: 0.9, ease: "power2.inOut" }, "-=0.4");
+        .from(card, { y: 32, opacity: 0, duration: 0.45, ease: "expo.out" })
+        .from(split?.chars ?? [], { yPercent: 50, opacity: 0, duration: 0.28, stagger: 0.012, ease: "power3.out" }, 0.2)
+        .from(card.querySelectorAll(`.${styles.skillsList} li`), { x: -8, opacity: 0, duration: 0.26, stagger: 0.04, ease: "power3.out" }, 0.4)
+        .from(q(styles.sealRing), { drawSVG: "0%", duration: 0.45, ease: "paint" }, 0.55)
+        .from(q(styles.sealText), { opacity: 0, rotate: -30, svgOrigin: "60 60", duration: 0.4, ease: "expo.out" }, "<")
+        .from(q(styles.sealTick), { drawSVG: "0%", duration: 0.24, ease: "power2.in" }, 1.0);
     },
     [revealed],
   );
@@ -75,7 +74,7 @@ export function LicenceScreen() {
   const record = state.licence ?? null;
 
   return (
-    <Card headingLevel="h1" variant="success" heading={licence.completionHeading} eyebrow="Cleared" kicker="Your route is complete">
+    <Card headingLevel="h1" variant="success" heading={licence.completionHeading} eyebrow="Cleared" kicker="Licence earned. Your brain is still the driver.">
       <div className={`screen-only ${styles.earned}`}>
         <p className={styles.intro}>{licence.intro}</p>
         <p className={styles.meansIntro}>{licence.meansIntro}</p>
@@ -102,7 +101,6 @@ export function LicenceScreen() {
       {revealed && (
         <>
           <section ref={cardRef} tabIndex={-1} className={styles.licenceCard} aria-label={licence.cardTitle}>
-            <span className={styles.sheen} aria-hidden="true" />
             <div className={styles.band}>
               <LearnerPlate size={56} />
               <div>

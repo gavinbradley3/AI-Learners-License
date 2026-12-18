@@ -20,7 +20,7 @@
   gap: var(--s-1);
   text-align: center;
   animation: enter var(--t-base) var(--ease-out) both;
-  animation-delay: calc(var(--i) * 60ms + 120ms);
+  animation-delay: calc(var(--i) * 110ms + 120ms);
 }
 
 .checkIcon {
@@ -70,7 +70,15 @@
 }
 
 /* ---- Stop / Check / Confirm ---------------------------------------------- */
+@keyframes drawX {
+  from {
+    transform: scaleX(0);
+  }
+}
+
 .scc {
+  position: relative;
+  isolation: isolate;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -80,12 +88,28 @@
 }
 
 .scc li {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--s-2);
   animation: popIn var(--t-slow) var(--ease-out) both;
-  animation-delay: calc(var(--i) * 140ms + 100ms);
+  animation-delay: calc(var(--i) * 170ms + 180ms);
+}
+
+/* The road between two signs, drawn once from sign to sign as the next one lands. */
+.scc li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: calc(1.75rem - 2px);
+  left: 50%;
+  width: calc(100% + var(--s-3));
+  height: 4px;
+  background: var(--ink);
+  transform-origin: left center;
+  animation: drawX 260ms var(--ease-out) both;
+  animation-delay: calc(var(--i) * 170ms + 300ms);
 }
 
 .sccShape {

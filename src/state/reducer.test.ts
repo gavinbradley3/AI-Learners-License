@@ -162,3 +162,68 @@ describe("root reducer: licence issuing", () => {
     expect(again).toBe(earned);
   });
 });
+
+describe("root reducer: locked answers survive leaving the question", () => {
+  function startModule1() {
+    const reducer = createRootReducer(buildEngines());
+    let state = createInitialProgressState();
+    state = reducer(state, { type: "MASTERY", track: "module1", action: { kind: "startQuiz" } });
+    return { reducer, state, ids: state.modules.module1.currentAttempt!.questionIds };
+  }
+
+  it("records the first pick for the current question and ignores a second pick", () => {
+    const { reducer, state: start, ids } = startModule1();
+    let state = reducer(start, {
+      type: "MASTERY",
+      track: "module1",
+      action: { kind: "lockAnswer", questionId: ids[0], sourceIndex: 2 },
+    });
+    expect(state.modules.module1.currentAttempt!.pending).toEqual({ questionId: ids[0], sourceIndex: 2 });
+
+    state = reducer(state, {
+      type: "MASTERY",
+      track: "module1",
+      action: { kind: "lockAnswer", questionId: ids[0], sourceIndex: 0 },
+    });
+    expect(state.modules.module1.currentAttempt!.pending!.sourceIndex).toBe(2);
+  });
+
+  it("keeps the lock through navigation away and back", () => {
+    const { reducer, state: start, ids } = startModule1();
+    let state = reducer(start, {
+      type: "MASTERY",
+      track: "module1",
+      action: { kind: "lockAnswer", questionId: ids[0], sourceIndex: 1 },
+    });
+    state = reducer(state, { type: "GO_TO", screen: "courseMap" });
+    state = reducer(state, { type: "GO_TO", screen: "welcome" });
+    state = reducer(state, { type: "GO_TO", screen: "module1" });
+    expect(state.modules.module1.currentAttempt!.pending).toEqual({ questionId: ids[0], sourceIndex: 1 });
+    expect(state.modules.module1.currentAttempt!.answers).toHaveLength(0);
+  });
+
+  it("refuses to lock a question that is not the one on screen", () => {
+    const { reducer, state: start, ids } = startModule1();
+    const state = reducer(start, {
+      type: "MASTERY",
+      track: "module1",
+      action: { kind: "lockAnswer", questionId: ids[1], sourceIndex: 0 },
+    });
+    expect(state.modules.module1.currentAttempt!.pending ?? null).toBeNull();
+  });
+
+  it("clears the lock on continue, and a duplicate continue does not score twice", () => {
+    const { reducer, state: start, ids } = startModule1();
+    let state = reducer(start, {
+      type: "MASTERY",
+      track: "module1",
+      action: { kind: "lockAnswer", questionId: ids[0], sourceIndex: 0 },
+    });
+    const answer = { type: "MASTERY" as const, track: "module1" as const, action: { kind: "answerQuestion" as const, questionId: ids[0], correct: false } };
+    state = reducer(state, answer);
+    state = reducer(state, answer);
+    const attempt = state.modules.module1.currentAttempt!;
+    expect(attempt.answers).toHaveLength(1);
+    expect(attempt.pending).toBeNull();
+  });
+});

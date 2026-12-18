@@ -6,12 +6,23 @@ import { MODULE_IDS } from "../types";
 import { useCourse } from "../state/CourseContext";
 import { useCourseActions } from "../state/useCourseActions";
 import { accentStyle } from "../ui/theme";
+import { hasStarted, resumeTarget } from "../logic/navigation";
+import { useReveal } from "../ui/reveal";
 import styles from "./WelcomeScreen.module.css";
 
 export function WelcomeScreen() {
-  const { content } = useCourse();
+  const { state, content } = useCourse();
   const actions = useCourseActions();
   const words = welcome.heading.split(" ");
+  const returning = hasStarted(state);
+  const [routeRef, routeReveal] = useReveal<HTMLOListElement>(0.35);
+  const target = resumeTarget(state);
+  const continueLabel =
+    target === "courseMap"
+      ? "Continue learning"
+      : target === "final"
+        ? "Continue the Final Challenge"
+        : `Continue Module ${MODULE_IDS.indexOf(target as (typeof MODULE_IDS)[number]) + 1}`;
 
   return (
     <div className={styles.welcome}>
@@ -29,23 +40,47 @@ export function WelcomeScreen() {
             ))}
           </h1>
           <p className={styles.lede}>{welcome.subtitle}</p>
-          <p className={styles.prompt}>{welcome.preCheckPrompt}</p>
-          <div className="actions-row">
-            <Button onClick={() => actions.goTo("preCheck")}>{welcome.takePreCheckLabel}</Button>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                actions.skipPreCheck();
-                actions.goTo("courseMap");
-              }}
-            >
-              {welcome.skipPreCheckLabel}
-            </Button>
-          </div>
-          <p className={styles.fine}>No account, no sign-in. Your progress saves on this device.</p>
+          {returning ? (
+            <>
+              <p className={styles.prompt}>Welcome back. Your progress is saved on this device.</p>
+              <div className="actions-row">
+                <Button onClick={() => actions.goTo(target)}>{continueLabel}</Button>
+                {state.licenceEarned ? (
+                  <Button variant="secondary" onClick={() => actions.goTo("licence")}>
+                    View My Licence
+                  </Button>
+                ) : (
+                  target !== "courseMap" && (
+                    <Button variant="secondary" onClick={() => actions.goTo("courseMap")}>
+                      Course Map
+                    </Button>
+                  )
+                )}
+              </div>
+            </>
+          ) : (
+            <>
+              <p className={styles.prompt}>{welcome.preCheckPrompt}</p>
+              <div className="actions-row">
+                <Button onClick={() => actions.goTo("preCheck")}>{welcome.takePreCheckLabel}</Button>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    actions.skipPreCheck();
+                    actions.goTo("courseMap");
+                  }}
+                >
+                  {welcome.skipPreCheckLabel}
+                </Button>
+              </div>
+            </>
+          )}
+          {!returning && <p className={styles.fine}>No account, no sign-in. Your progress saves on this device.</p>}
         </div>
         <div className={styles.heroArt}>
-          <ArtImage name="hero" priority sizes="(min-width: 900px) 34rem, 100vw" />
+          <div className={styles.heroDrift}>
+            <ArtImage name="hero" priority sizes="(min-width: 900px) 34rem, 100vw" />
+          </div>
         </div>
       </section>
 
@@ -53,7 +88,11 @@ export function WelcomeScreen() {
         <h2 id="route-heading" className={styles.routeHeading}>
           Five stops to your licence
         </h2>
-        <ol className={styles.stops}>
+        <ol className={styles.stops} ref={routeRef} data-reveal={routeReveal}>
+          {/* The road between the signs: horizontal on wide screens, vertical on narrow ones. */}
+          <li className={styles.road} aria-hidden="true">
+            <span className={styles.roadBar} />
+          </li>
           {MODULE_IDS.map((id, i) => (
             <li key={id} style={{ ...accentStyle(id), ["--i" as string]: i }}>
               <Sign track={id} size={52} />

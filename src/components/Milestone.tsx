@@ -33,7 +33,7 @@ export function Milestone({ track, eyebrow, heading, kicker, message, stampLabel
       if (plate) plate.dataset.motion = "gsap";
       gsap
         .timeline({ delay: 0.15 })
-        .from(stamp, { scale: 2.2, opacity: 0, duration: 0.42, ease: "stampLand", clearProps: "opacity" })
+        .from(stamp, { scale: 2.2, opacity: 0, duration: 0.52, ease: "stampLand", clearProps: "opacity" })
         .to(plate, { y: 4, duration: 0.07, ease: "power2.out", yoyo: true, repeat: 1 }, "-=0.08");
     },
     [track],
