@@ -1,136 +1,292 @@
-.card {
-  position: relative;
-  background: var(--color-surface);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-card);
-  padding: var(--space-6);
-  overflow: hidden;
-  animation: riseIn var(--motion-base) var(--motion-ease) both;
+/* ===========================================================================
+   The page: a masthead (phase sign, display heading, emblem), a "road" rule,
+   then the body. Reading text sits directly on the chalk ground; only the
+   interactive parts are raised as panels.
+   =========================================================================== */
+.page {
+  width: 100%;
+  max-width: 54rem;
+  margin-inline: auto;
+  animation: enter var(--t-base) var(--ease-out) both;
 }
 
-/* The phase rail: one bar across the top of the card, in the colour of the
-   state the student is in. Colour is never the only signal — the eyebrow above
-   the heading says the same thing in words. */
-.card::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: var(--rail-width);
-  background: var(--rail-color, var(--color-line-strong));
-}
-
-.teaching {
-  --rail-color: var(--phase-teaching);
-  --eyebrow-color: var(--phase-teaching);
-}
-.practice {
-  --rail-color: var(--phase-practice);
-  --eyebrow-color: var(--phase-practice);
-}
-.assessment {
-  --rail-color: var(--phase-assessment);
-  --eyebrow-color: var(--phase-assessment);
-}
-.correction {
-  --rail-color: var(--phase-correction);
-  --eyebrow-color: var(--phase-correction);
-}
-.success {
-  --rail-color: var(--phase-success);
-  --eyebrow-color: var(--phase-success);
-}
-
-/* Assessment cards sit on a faint ruled ground so a marked question feels
-   like a different kind of page from a teaching one. */
-.assessment {
-  background:
-    linear-gradient(var(--color-surface), var(--color-surface)) padding-box,
-    repeating-linear-gradient(
-        90deg,
-        var(--color-bg-grid) 0 1px,
-        transparent 1px 28px
-      )
-      padding-box;
-}
-
-.correction {
-  background: linear-gradient(180deg, var(--phase-correction-tint) 0, var(--color-surface) 5.5rem);
-}
-
-.success {
-  background: linear-gradient(180deg, var(--phase-success-tint) 0, var(--color-surface) 6rem);
-}
-
-.head {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-4);
+.masthead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: var(--s-4) var(--s-6);
+  padding-bottom: var(--s-5);
 }
 
 .headText {
-  flex: 1;
   min-width: 0;
 }
 
-.eyebrow {
-  margin: 0 0 var(--space-2);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
-  color: var(--eyebrow-color, var(--color-slate-500));
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s-2) var(--s-3);
+  margin-bottom: var(--s-4);
+}
+
+.kicker {
+  font-family: var(--font-display);
+  font-weight: 650;
+  font-stretch: 90%;
+  font-size: var(--step--1);
+  color: var(--text-2);
 }
 
 .heading {
-  margin: 0 0 var(--space-4);
-  font-size: var(--font-size-lg);
-  line-height: var(--line-height-tight);
-  letter-spacing: var(--tracking-tight);
-  color: var(--color-navy-900);
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-4);
+  font-weight: 850;
+  font-stretch: 78%;
+  line-height: 0.98;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+  max-width: 18ch;
 }
 
-/* The module number as a graphic element rather than a word: large, tabular,
-   sitting alongside the heading the way a form number sits on a permit. */
+.art {
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.art > svg {
+  width: clamp(64px, 9vw, 112px);
+  height: auto;
+  animation: popIn var(--t-slow) var(--ease-out) 80ms both;
+}
+
+.artWide {
+  --art-col: minmax(0, 0.9fr);
+}
+
+.artWide .masthead {
+  grid-template-columns: minmax(0, 1.1fr) var(--art-col);
+  align-items: center;
+}
+
+.artWide .art {
+  justify-content: stretch;
+}
+
+.artWide .art > * {
+  width: 100%;
+}
+
 .marker {
-  flex-shrink: 0;
-  font-family: var(--font-mono);
-  font-size: var(--font-size-xl);
-  font-weight: 700;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 70%;
+  font-size: var(--step-5);
+  line-height: 0.8;
+  color: var(--accent);
+}
+
+/* The road: an asphalt rule with a dashed centre line. It is the course's
+   signature divider and recolours itself by phase. */
+.road {
+  position: relative;
+  height: 14px;
+  border-radius: 3px;
+  background: var(--road-bg, var(--ink));
+  margin-bottom: var(--s-6);
+  overflow: hidden;
+}
+
+.road::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 3px;
+  transform: translateY(-50%);
+  background: repeating-linear-gradient(
+    90deg,
+    var(--road-line, var(--signal)) 0 22px,
+    transparent 22px 40px
+  );
+  animation: roadIn var(--t-slow) var(--ease-out) both;
+}
+
+@keyframes roadIn {
+  from {
+    transform: translate(-40px, -50%);
+    opacity: 0;
+  }
+  to {
+    transform: translate(0, -50%);
+    opacity: 1;
+  }
+}
+
+.body {
+  max-width: none;
+}
+
+/* Running text keeps a readable measure; panels and diagrams use the full frame. */
+.body > p,
+.body > ul,
+.body > blockquote,
+.body > div:not([class]) > p {
+  max-width: var(--measure);
+}
+
+.body > :first-child {
+  margin-top: 0;
+}
+
+/* ---- Phase tag: a small sign with a shape that matches its job ------------ */
+.phase {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  min-height: 1.9rem;
+  padding: 0.2rem 0.7rem 0.2rem 0.5rem;
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-stretch: 92%;
+  font-size: var(--step--1);
   line-height: 1;
-  letter-spacing: var(--tracking-tight);
-  color: var(--rail-color, var(--color-slate-400));
-  opacity: 0.9;
-  padding-top: 2px;
+  color: var(--ink);
+  background: var(--paper);
+  border: var(--edge);
+  border-radius: var(--r-sm);
+}
+
+.phaseIcon {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.phase_teaching {
+  background: var(--signal);
+}
+
+.phase_practice {
+  background: var(--accent);
+  color: var(--paper);
+  border-color: var(--accent);
+  border-radius: 999px;
+}
+
+.phase_assessment {
+  background: var(--signal);
+  border-color: var(--signal);
+}
+
+.phase_correction {
+  background: var(--detour);
+  border-color: var(--ink);
+}
+
+.phase_success {
+  background: var(--go);
+  color: var(--paper);
+  border-color: var(--go);
+  border-radius: 999px;
+}
+
+/* ---- Tones ---------------------------------------------------------------- */
+.practice {
+  --road-bg: var(--accent);
+  --road-line: var(--paper);
+}
+
+.success {
+  --road-bg: var(--go);
+  --road-line: var(--paper);
+}
+
+/* Road test: the masthead becomes an ink panel. Different page, different stakes. */
+.assessment .masthead {
+  background: var(--ink);
+  color: var(--text-on-ink);
+  padding: var(--s-6) var(--s-6) var(--s-6);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+
+.assessment .heading {
+  color: var(--text-on-ink);
+}
+
+.assessment .kicker {
+  color: var(--text-on-ink-2);
+}
+
+.assessment .marker {
+  color: var(--signal);
+}
+
+.assessment .road {
+  border-radius: 0 0 var(--r-sm) var(--r-sm);
+  background: var(--ink-soft);
+}
+
+/* Detour: hazard stripes instead of a lane line. */
+.correction .road {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--detour) 0 14px,
+    var(--ink) 14px 28px
+  );
+}
+
+.correction .road::after {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .artWide .masthead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .artWide .art {
+    order: -1;
+  }
+
+  .assessment .masthead {
+    padding: var(--s-5) var(--s-4);
+    border-radius: var(--r-md) var(--r-md) 0 0;
+  }
+
+  .road {
+    margin-bottom: var(--s-5);
+  }
 }
 
 @media (max-width: 480px) {
-  .card {
-    padding: var(--space-5);
-    border-radius: var(--radius-md);
+  .masthead {
+    gap: var(--s-3);
+  }
+
+  .art > svg {
+    width: 56px;
   }
 
   .marker {
-    font-size: var(--font-size-lg);
+    font-size: var(--step-4);
   }
 }
 
 @media print {
-  .card {
-    border: none;
-    border-radius: 0;
-    box-shadow: none;
-    padding: 0;
-    background: #ffffff;
+  .page {
     animation: none;
   }
 
-  .card::before {
-    display: none;
-  }
-
-  .head {
+  .masthead,
+  .road {
     display: none;
   }
 }

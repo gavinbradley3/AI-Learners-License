@@ -68,9 +68,13 @@ export function QuestionCard({
   const selected = selectedIndex !== null ? presented.options[selectedIndex] : null;
 
   return (
-    <div>
+    <div className={styles.panel}>
       {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
-      <ContextBlocks blocks={context} />
+      {context?.length ? (
+        <div className={styles.context}>
+          <ContextBlocks blocks={context} />
+        </div>
+      ) : null}
       <p className={styles.prompt}>{prompt}</p>
       <ChoiceList
         options={presented.options.map((o) => o.text)}

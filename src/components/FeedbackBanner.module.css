@@ -1,48 +1,89 @@
+/* Feedback is a sign that slides into view under the choices: round badge with
+   a tick or a cross, the verdict in words, then the reason. */
 .banner {
-  position: relative;
-  margin-top: var(--space-4);
-  padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-slate-200);
-  border-left: var(--rail-width) solid var(--color-line-strong);
-  background: var(--color-surface-sunken);
-  color: var(--color-text-primary);
-  animation: settleIn var(--motion-base) var(--motion-ease) both;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-4);
+  margin-top: var(--s-5);
+  padding: var(--s-4) var(--s-5) var(--s-4) var(--s-4);
+  border-radius: var(--r-md);
+  border: var(--edge);
+  background: var(--paper);
+  animation: feedbackIn var(--t-base) var(--ease-out) both;
 }
 
-.banner.correct {
-  border-color: var(--color-correct);
-  border-left-color: var(--color-correct);
-  background: var(--color-correct-tint);
+@keyframes feedbackIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 
-.banner.incorrect {
-  border-color: var(--color-incorrect);
-  border-left-color: var(--color-incorrect);
-  background: var(--color-incorrect-tint);
+.correct {
+  background: var(--go-wash);
+  border-color: var(--go-deep);
+}
+
+.incorrect {
+  background: var(--stop-wash);
+  border-color: var(--stop-deep);
+}
+
+.badge {
+  flex-shrink: 0;
+  display: inline-flex;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  align-items: center;
+  justify-content: center;
+  animation: popIn var(--t-slow) var(--ease-out) 60ms both;
+}
+
+.badge svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.correct .badge {
+  background: var(--go-deep);
+}
+
+.incorrect .badge {
+  background: var(--stop-deep);
+}
+
+.copy {
+  min-width: 0;
 }
 
 .status {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0 0 var(--space-1);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
+  margin: 0 0 var(--s-1);
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 850;
+  font-stretch: 85%;
+  line-height: 1.1;
 }
 
 .correct .status {
-  color: var(--color-accent-strong);
+  color: var(--go-deep);
 }
 
 .incorrect .status {
-  color: var(--color-incorrect);
+  color: var(--stop-deep);
 }
 
 .text {
   margin: 0;
-  color: var(--color-text-secondary);
+  color: var(--ink);
 }

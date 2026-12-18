@@ -6,7 +6,7 @@ export interface ProgressIndicatorProps {
   total: number;
 }
 
-/** Discrete step segments, never a percentage — retries make a percentage misleading (BUILD_SPEC §7). */
+/** Discrete step segments, never a percentage. Retries make a percentage misleading (BUILD_SPEC §7). */
 export function ProgressIndicator({ label, current, total }: ProgressIndicatorProps) {
   return (
     <div className={styles.wrap} role="group" aria-label={label}>
@@ -15,7 +15,11 @@ export function ProgressIndicator({ label, current, total }: ProgressIndicatorPr
         {Array.from({ length: total }, (_, i) => (
           <span
             key={i}
-            className={[styles.segment, i < current ? styles.segmentFilled : ""].join(" ")}
+            className={[
+              styles.segment,
+              i < current ? styles.segmentFilled : "",
+              i === current - 1 ? styles.segmentCurrent : "",
+            ].join(" ")}
           />
         ))}
       </div>

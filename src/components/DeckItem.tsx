@@ -47,13 +47,14 @@ export function DeckItem({
   };
 
   return (
-    <div>
+    <div className={styles.panel}>
       <p className={styles.prompt}>{prompt}</p>
       <ChoiceList
         options={presented.options}
         selectedIndex={selectedIndex}
         correctIndex={selectedIndex !== null ? presented.correctIndex : null}
         onSelect={setSelectedIndex}
+        layout={shuffleSeed ? "list" : "scale"}
       />
       {selectedIndex !== null && (
         <FeedbackBanner correct={selectedIndex === presented.correctIndex} text={feedback} />

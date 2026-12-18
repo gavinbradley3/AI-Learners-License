@@ -1,29 +1,69 @@
+/* The interactive part of a screen is raised as a panel; reading text is not. */
+.panel {
+  position: relative;
+  background: var(--paper);
+  border: var(--edge);
+  border-radius: var(--r-lg);
+  box-shadow: var(--lift);
+  padding: var(--s-5) var(--s-5) var(--s-5);
+}
+
 .eyebrow {
-  margin: 0 0 var(--space-2);
-  display: inline-block;
-  font-family: var(--font-mono);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
-  color: var(--color-slate-600);
-  background: var(--color-surface-sunken);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-sm);
-  padding: 3px var(--space-2);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  margin: 0 0 var(--s-4);
+  padding: 0.2rem 0.65rem 0.2rem 0.45rem;
+  border-radius: 999px;
+  background: var(--accent-wash);
+  border: 1.5px solid var(--accent);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: var(--step--1);
+  font-weight: 750;
+  font-stretch: 90%;
+  line-height: 1.2;
+}
+
+.eyebrow::before {
+  content: "";
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: rotate(45deg);
 }
 
 .prompt {
   margin: 0;
-  font-size: var(--font-size-md);
-  font-weight: 650;
-  color: var(--color-navy-900);
+  font-size: var(--step-1);
+  font-weight: 700;
   line-height: 1.35;
-  letter-spacing: var(--tracking-tight);
+  color: var(--ink);
+  max-width: 46ch;
 }
 
 .continueRow {
-  margin-top: var(--space-5);
+  margin-top: var(--s-5);
   display: flex;
   justify-content: flex-end;
+  animation: enterSoft var(--t-base) var(--ease-out) 120ms both;
+}
+
+.context {
+  margin-bottom: var(--s-5);
+  padding-bottom: var(--s-5);
+  border-bottom: 2px dashed var(--line);
+}
+
+@media (max-width: 480px) {
+  .panel {
+    padding: var(--s-4);
+    border-radius: var(--r-md);
+    box-shadow: var(--lift-sm);
+  }
+
+  .continueRow > * {
+    width: 100%;
+  }
 }

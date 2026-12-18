@@ -89,7 +89,18 @@ src/
   state/       the course reducer/state machine + React context
   components/  generic, content-agnostic UI building blocks
   screens/     one component per top-level screen, composed from the above
+  ui/          design-system glue: module theme colours, art lookup, GSAP motion loader
+  styles/      design tokens (tokens.css) and global styles
+  assets/art/  module illustrations (WebP at 1200/640 px plus a square crop)
 ```
+
+### Visual design
+
+The look is a "learner licence" road-sign system: signal-yellow plates, ink text, one sign shape per module. Tokens live in `src/styles/tokens.css` (OKLCH colours, type scale, spacing, motion durations).
+
+- **Fonts** are self-hosted through `@fontsource-variable` (Archivo for display, Atkinson Hyperlegible Next for body). No requests leave the site for fonts.
+- **Illustrations** in `src/assets/art/` were generated with Ideogram V3 on fal.ai and then cropped and compressed. No text in them carries meaning; every heading and label stays in the UI.
+- **Motion** uses CSS keyframes. GSAP (with SplitText, DrawSVG and CustomEase) loads lazily for the course-map road, the module stamp and the licence reveal. When a browser asks for reduced motion, the CSS animations stop and GSAP never runs.
 
 Content, mastery logic, persistence, and UI are kept as separate concerns per `CLAUDE.md`. The quiz-selection and mastery engine (`src/logic/`) and the persistence layer (`src/storage/`) are pure/testable and have no dependency on React.
 

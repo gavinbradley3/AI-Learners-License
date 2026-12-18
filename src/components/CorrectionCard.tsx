@@ -49,7 +49,7 @@ export function CorrectionCard({
   const handleTryAgain = () => setSelectedIndex(null);
 
   return (
-    <div>
+    <div className={styles.panel}>
       {eyebrow && <p className={styles.eyebrow}>{eyebrow}</p>}
       <p className={styles.prompt}>{prompt}</p>
       <ChoiceList

@@ -6,18 +6,20 @@ export interface ChoiceListProps {
   /** null means never reveal correctness (used for the ungraded pre-check). */
   correctIndex: number | null;
   onSelect: (index: number) => void;
+  /** "scale" lays short, fixed labels (Quick Sort, Trust Meter) side by side on wide screens. */
+  layout?: "list" | "scale";
 }
 
-/** Presentation-only option letter (A, B, C, D…) — never used for scoring, which stays index/id based. */
+/** Presentation-only option letter (A, B, C, D…). Never used for scoring, which stays index/id based. */
 function letterFor(index: number): string {
   return String.fromCharCode(65 + index);
 }
 
-export function ChoiceList({ options, selectedIndex, correctIndex, onSelect }: ChoiceListProps) {
+export function ChoiceList({ options, selectedIndex, correctIndex, onSelect, layout = "list" }: ChoiceListProps) {
   const locked = selectedIndex !== null;
 
   return (
-    <ul className={styles.list}>
+    <ul className={[styles.list, layout === "scale" ? styles.scale : ""].join(" ")}>
       {options.map((text, index) => {
         const isSelected = index === selectedIndex;
         const isCorrect = correctIndex !== null && index === correctIndex;
@@ -35,7 +37,7 @@ export function ChoiceList({ options, selectedIndex, correctIndex, onSelect }: C
           .join(" ");
 
         return (
-          <li key={index} className={styles.item}>
+          <li key={index} className={styles.item} style={{ ["--i" as string]: index }}>
             <button
               type="button"
               className={classes}
@@ -44,15 +46,28 @@ export function ChoiceList({ options, selectedIndex, correctIndex, onSelect }: C
                 if (!locked) onSelect(index);
               }}
               aria-label={
-                statusText ? `${letter}. ${text} — selected, ${statusText.toLowerCase()}` : undefined
+                statusText ? `${letter}. ${text}, selected, ${statusText.toLowerCase()}` : undefined
               }
             >
-              <span className={styles.letter}>{letter}.</span>
+              <span className={styles.letter}>
+                {letter}
+                <span className="visually-hidden">.</span>
+              </span>
               <span className={styles.label}>{text}</span>
               {statusText && (
                 <span className={styles.statusTag}>
-                  <span aria-hidden="true">{isCorrect ? "✓" : "✗"}</span>
+                  <span className={styles.statusIcon} aria-hidden="true">
+                    {isCorrect ? "✓" : "✗"}
+                  </span>
                   {statusText}
+                </span>
+              )}
+              {isSelected && correctIndex === null && (
+                <span className={styles.statusTag}>
+                  <span className={styles.statusIcon} aria-hidden="true">
+                    •
+                  </span>
+                  Your pick
                 </span>
               )}
             </button>

@@ -1,110 +1,277 @@
-.grid {
+.map {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: clamp(var(--s-6), 5vw, var(--s-8));
+  align-items: start;
+  animation: enter var(--t-base) var(--ease-out) both;
+}
+
+.intro {
+  position: sticky;
+  top: var(--s-5);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  margin-top: var(--space-5);
+  gap: var(--s-4);
 }
 
-.moduleCard {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-5) var(--space-4) var(--space-4);
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-line);
-  border-left: var(--rail-width) solid var(--module-accent, var(--color-line-strong));
-  background: var(--color-surface);
-  text-align: left;
-  width: 100%;
-  cursor: pointer;
-  min-height: var(--touch-target-min);
-  transition:
-    border-color var(--motion-fast) var(--motion-ease),
-    box-shadow var(--motion-fast) var(--motion-ease),
-    transform var(--motion-fast) var(--motion-ease);
-}
-
-.moduleCard:hover:not(:disabled) {
-  box-shadow: 0 2px 6px rgba(16, 27, 45, 0.08);
-  transform: translateX(1px);
-}
-
-.moduleCard:disabled {
-  cursor: not-allowed;
-  opacity: 0.5;
-  --module-accent: var(--color-slate-400);
-}
-
-/* The step number carried as a graphic mark, the way a form number sits on a permit. */
-.stepNumber {
-  flex-shrink: 0;
-  width: 2.4rem;
-  font-family: var(--font-mono);
-  font-size: var(--font-size-xl);
+.kicker {
+  margin: 0;
+  font-family: var(--font-display);
   font-weight: 700;
-  line-height: 1;
-  letter-spacing: var(--tracking-tight);
-  color: var(--module-accent, var(--color-slate-400));
+  font-stretch: 90%;
+  color: var(--text-2);
 }
 
-.moduleInfo {
+.heading {
+  margin: 0 0 var(--s-2);
+  font-size: var(--step-5);
+  font-weight: 900;
+  font-stretch: 66%;
+  line-height: 0.86;
+  text-transform: uppercase;
+}
+
+.nextCard {
+  margin-top: var(--s-3);
+  padding: var(--s-5);
+  background: var(--signal);
+  border: var(--edge);
+  border-radius: var(--r-lg);
+  box-shadow: var(--lift);
+}
+
+.nextCard button {
+  background: var(--ink);
+  color: var(--signal);
+  box-shadow: 3px 3px 0 color-mix(in oklch, var(--ink) 35%, var(--signal));
+}
+
+.nextLabel {
+  margin: 0 0 var(--s-1);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: 90%;
+  font-size: var(--step--1);
+}
+
+.nextTitle {
+  margin: 0 0 var(--s-4);
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 850;
+  font-stretch: 80%;
+  line-height: 1.05;
+}
+
+.hint {
+  margin: 0;
+  font-size: var(--step--1);
+  color: var(--text-3);
+}
+
+/* ---- The route ------------------------------------------------------------ */
+.route {
+  position: relative;
+}
+
+.road {
+  position: absolute;
+  left: 1.75rem;
+  top: 1.5rem;
+  bottom: 1.5rem;
+  width: 1.6rem;
+  height: calc(100% - 3rem);
+  overflow: visible;
+}
+
+.roadBase {
+  stroke: var(--line);
+  stroke-width: 14;
+  vector-effect: non-scaling-stroke;
+}
+
+.roadDone {
+  stroke: var(--ink);
+  stroke-width: 14;
+  vector-effect: non-scaling-stroke;
+}
+
+.stops {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  flex: 1;
+  gap: var(--s-4);
+}
+
+.stop {
+  width: 100%;
+  display: grid;
+  grid-template-columns: auto auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--s-4);
+  padding: var(--s-3) var(--s-4) var(--s-3) var(--s-3);
+  text-align: left;
+  border: var(--edge);
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  box-shadow: var(--lift-sm);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform var(--t-fast) var(--ease-out),
+    box-shadow var(--t-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .stop:hover:not(:disabled) {
+    transform: translate(-2px, -2px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+}
+
+.stop:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: none;
+}
+
+.signWrap {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.thumb {
+  width: 4.5rem;
+  height: 4.5rem;
+  border-radius: var(--r-md);
+  border: 2px solid var(--ink);
+  object-fit: cover;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
   min-width: 0;
 }
 
-.moduleTitle {
-  margin: 0;
+.number {
+  font-family: var(--font-display);
   font-weight: 700;
-  letter-spacing: var(--tracking-tight);
-  color: var(--color-navy-900);
+  font-stretch: 88%;
+  font-size: var(--step--1);
+  color: var(--accent);
 }
 
-.moduleMeta {
-  margin: 0;
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
+.title {
+  font-family: var(--font-display);
+  font-weight: 850;
+  font-stretch: 80%;
+  font-size: var(--step-2);
+  line-height: 1;
+  color: var(--ink);
 }
 
-.statusTag {
-  flex-shrink: 0;
-  font-family: var(--font-mono);
-  font-size: var(--font-size-xs);
-  font-weight: 700;
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--color-text-muted);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-sm);
-  padding: 3px var(--space-2);
+.meta {
+  margin-top: 2px;
+  font-size: var(--step--1);
+  color: var(--text-2);
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 90%;
+  font-size: var(--step--1);
   white-space: nowrap;
 }
 
-.cleared {
-  border-left-color: var(--color-accent);
-  background: linear-gradient(90deg, var(--color-accent-tint) 0, var(--color-surface) 40%);
+.status svg {
+  width: 0.95rem;
+  height: 0.95rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
 }
 
-.cleared .statusTag {
-  color: var(--color-accent-strong);
-  border-color: var(--color-accent);
-  background: var(--color-surface);
+.cleared .status {
+  background: var(--go-deep);
+  border-color: var(--go-deep);
+  color: var(--paper);
 }
 
-.cleared .stepNumber {
-  color: var(--color-accent-strong);
+.inProgress .status,
+.available .status {
+  background: var(--signal);
 }
 
-@media (max-width: 420px) {
-  .moduleCard {
-    flex-wrap: wrap;
-    row-gap: var(--space-2);
+.isNext {
+  box-shadow: 4px 4px 0 var(--ink);
+  outline: 3px solid var(--signal);
+  outline-offset: 3px;
+}
+
+.stop:disabled {
+  cursor: not-allowed;
+  background: var(--paper-sunk);
+  border-color: var(--line-strong);
+  box-shadow: none;
+}
+
+.stop:disabled .thumb,
+.stop:disabled svg {
+  filter: grayscale(1);
+  opacity: 0.45;
+}
+
+.stop:disabled .title {
+  color: var(--text-2);
+}
+
+.stop:disabled .number {
+  color: var(--text-3);
+}
+
+.locked .status {
+  color: var(--text-2);
+  border-color: var(--line-strong);
+}
+
+@media (max-width: 900px) {
+  .map {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .statusTag {
-    margin-left: calc(2.4rem + var(--space-4));
+  .intro {
+    position: static;
+  }
+}
+
+@media (max-width: 560px) {
+  .stop {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--s-2) var(--s-3);
+  }
+
+  .thumb {
+    display: none;
+  }
+
+  .status {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .title {
+    font-size: var(--step-1);
   }
 }

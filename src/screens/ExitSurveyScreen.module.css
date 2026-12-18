@@ -1,58 +1,130 @@
 .question {
-  margin: 0 0 var(--space-6);
-  padding: 0;
+  margin: 0 0 var(--s-6);
+  padding: var(--s-4) 0 0;
   border: none;
+  min-width: 0;
 }
 
 .question legend {
   padding: 0;
-  margin: 0 0 var(--space-3);
-  font-weight: 600;
-  color: var(--color-navy-900);
+  margin: 0 0 var(--s-3);
+  font-size: var(--step-1);
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
 }
 
+.num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  margin-right: var(--s-2);
+  border-radius: 5px;
+  background: var(--ink);
+  color: var(--signal);
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1rem;
+  vertical-align: 0.1em;
+}
+
+/* A four-step scale laid out as a row of plates; the radio stays a real radio. */
 .options {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s-2);
 }
 
 .option {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  min-height: var(--touch-target-min);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--color-slate-200);
+  justify-content: center;
+  gap: var(--s-2);
+  min-height: var(--touch);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--r-md);
+  border: var(--edge);
+  background: var(--paper);
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-stretch: 90%;
+  line-height: 1.1;
   cursor: pointer;
+  transition:
+    background-color var(--t-fast) var(--ease-out),
+    transform var(--t-fast) var(--ease-out),
+    box-shadow var(--t-fast) var(--ease-out);
 }
 
 .option input {
-  width: 1.1rem;
-  height: 1.1rem;
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .option:hover {
+    background: var(--signal-wash);
+  }
+}
+
+.option:has(input:checked) {
+  background: var(--signal);
+  box-shadow: var(--lift-sm);
+  transform: translate(-1px, -1px);
+}
+
+.option:has(input:checked)::before {
+  content: "✓";
+  font-size: 0.85rem;
+}
+
+.option:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .textarea {
   width: 100%;
-  min-height: 5rem;
-  padding: var(--space-3);
-  border-radius: var(--radius-md);
-  border: 1.5px solid var(--color-slate-200);
-  font-family: inherit;
-  font-size: var(--font-size-base);
+  min-height: 6rem;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  border: var(--edge);
+  background: var(--paper);
+  font-size: var(--step-0);
   resize: vertical;
+}
+
+.textarea:focus-visible {
+  border-radius: var(--r-md);
+}
+
+.count {
+  margin: var(--s-1) 0 0;
+  font-size: var(--step--1);
+  color: var(--text-3);
+  text-align: right;
 }
 
 /* Submission status. Only rendered when a teacher has configured an endpoint; a failure
    says so plainly and makes clear the student's completion is unaffected. */
 .sendStatus {
-  margin: var(--space-3) 0 0;
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-line);
-  border-left: var(--rail-width) solid var(--color-slate-400);
-  border-radius: var(--radius-sm);
-  background: var(--color-surface-sunken);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
+  margin: var(--s-3) 0 0;
+  padding: var(--s-3) var(--s-4);
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--r-sm);
+  background: var(--paper-sunk);
+  font-size: var(--step--1);
+  color: var(--text-2);
+}
+
+@media (max-width: 640px) {
+  .options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

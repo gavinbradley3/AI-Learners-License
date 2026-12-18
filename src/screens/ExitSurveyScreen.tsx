@@ -12,6 +12,7 @@ import {
 import { useCourse } from "../state/CourseContext";
 import { useCourseActions } from "../state/useCourseActions";
 import type { LikertAnswer, UsefulnessAnswer } from "../types";
+import { Sign } from "../components/Signs";
 import styles from "./ExitSurveyScreen.module.css";
 
 /** "off" when no endpoint is configured — the course then makes no network request at all. */
@@ -56,7 +57,7 @@ export function ExitSurveyScreen() {
 
   if (survey.completed) {
     return (
-      <Card headingLevel="h1" variant="success" eyebrow="Feedback" heading="Thanks">
+      <Card headingLevel="h1" variant="success" eyebrow="Feedback" heading="Thanks" art={<Sign track="final" size={104} />}>
         <p>{exitSurvey.thanksMessage}</p>
         {sendState !== "off" && (
           <p className={styles.sendStatus} role="status" aria-live="polite">
@@ -75,7 +76,7 @@ export function ExitSurveyScreen() {
   const canFinish = survey.q1 && survey.q2 && survey.q3 && survey.q4;
 
   return (
-    <Card headingLevel="h1" variant="teaching" eyebrow="Feedback" heading={exitSurvey.heading}>
+    <Card headingLevel="h1" variant="teaching" eyebrow="Feedback" heading={exitSurvey.heading} kicker="Four quick taps and an optional sentence">
       <div className="stack">
         {exitSurvey.intro.map((line, i) => (
           <p key={i}>{line}</p>
@@ -83,23 +84,32 @@ export function ExitSurveyScreen() {
       </div>
 
       <LikertQuestion
+        name="q1"
+        number={1}
         label={exitSurvey.questions.q1}
         value={survey.q1}
         onChange={(v) => actions.answerSurvey({ q1: v })}
       />
       <LikertQuestion
+        name="q2"
+        number={2}
         label={exitSurvey.questions.q2}
         value={survey.q2}
         onChange={(v) => actions.answerSurvey({ q2: v })}
       />
       <LikertQuestion
+        name="q3"
+        number={3}
         label={exitSurvey.questions.q3}
         value={survey.q3}
         onChange={(v) => actions.answerSurvey({ q3: v })}
       />
 
       <fieldset className={styles.question}>
-        <legend>{exitSurvey.questions.q4}</legend>
+        <legend>
+          <span className={styles.num} aria-hidden="true">4</span>
+          {exitSurvey.questions.q4}
+        </legend>
         <div className={styles.options}>
           {USEFULNESS_VALUES.map((value, i) => (
             <label className={styles.option} key={value}>
@@ -116,15 +126,22 @@ export function ExitSurveyScreen() {
       </fieldset>
 
       <fieldset className={styles.question}>
-        <legend>{exitSurvey.questions.q5}</legend>
+        <legend id="q5-legend">
+          <span className={styles.num} aria-hidden="true">5</span>
+          {exitSurvey.questions.q5}
+        </legend>
         <textarea
           id="q5"
+          aria-labelledby="q5-legend"
           className={styles.textarea}
           maxLength={exitSurvey.q5MaxLength}
           placeholder={exitSurvey.q5Placeholder}
           value={survey.q5}
           onChange={(e) => actions.answerSurvey({ q5: e.target.value })}
         />
+        <p className={styles.count} aria-live="off">
+          {survey.q5.length}/{exitSurvey.q5MaxLength}
+        </p>
       </fieldset>
 
       <div className="actions-row">
@@ -137,21 +154,30 @@ export function ExitSurveyScreen() {
 }
 
 function LikertQuestion({
+  name,
+  number,
   label,
   value,
   onChange,
 }: {
+  name: string;
+  number: number;
   label: string;
   value: LikertAnswer | null;
   onChange: (value: LikertAnswer) => void;
 }) {
   return (
     <fieldset className={styles.question}>
-      <legend>{label}</legend>
+      <legend>
+        <span className={styles.num} aria-hidden="true">
+          {number}
+        </span>
+        {label}
+      </legend>
       <div className={styles.options}>
         {LIKERT_VALUES.map((v, i) => (
           <label className={styles.option} key={v}>
-            <input type="radio" checked={value === v} onChange={() => onChange(v)} />
+            <input type="radio" name={name} checked={value === v} onChange={() => onChange(v)} />
             {exitSurvey.likertOptions[i]}
           </label>
         ))}

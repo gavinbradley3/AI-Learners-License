@@ -1,32 +1,66 @@
 .wrap {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  align-items: center;
+  gap: var(--s-4);
 }
 
 .label {
-  font-family: var(--font-mono);
-  font-size: var(--font-size-xs);
-  font-weight: 600;
-  letter-spacing: var(--tracking-wide);
-  text-transform: uppercase;
-  color: var(--progress-label-color, var(--color-text-secondary));
+  margin: 0;
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-stretch: 88%;
+  font-size: var(--step--1);
+  color: var(--progress-label-color, var(--text-2));
+  font-variant-numeric: tabular-nums;
 }
 
-/* Discrete ticks rather than a bar: a permit shows stamped steps, not a percentage. */
+/* Lane dashes, never a percentage: retries make a percentage misleading (BUILD_SPEC §7). */
 .segments {
+  flex: 1;
   display: flex;
-  gap: 3px;
+  gap: 6px;
+  min-width: 6rem;
 }
 
 .segment {
+  position: relative;
   flex: 1;
-  height: 5px;
-  border-radius: 1px;
-  background: var(--progress-track-color, var(--color-slate-200));
-  transition: background-color var(--motion-base) var(--motion-ease);
+  height: 10px;
+  border-radius: 3px;
+  background: var(--progress-track-color, var(--paper-sunk));
+  border: 1.5px solid var(--progress-edge, var(--line-strong));
+  overflow: hidden;
+}
+
+.segment::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--progress-fill, var(--accent));
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--t-slow) var(--ease-out);
 }
 
 .segmentFilled {
-  background: var(--color-accent);
+  border-color: var(--progress-fill, var(--accent));
+}
+
+.segmentFilled::after {
+  transform: scaleX(1);
+}
+
+/* The newest filled dash draws itself in rather than appearing. */
+.segmentCurrent::after {
+  animation: fillIn var(--t-slow) var(--ease-out) both;
+}
+
+@keyframes fillIn {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
 }
