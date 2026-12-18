@@ -6,19 +6,24 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
   margin: 0;
-  background: var(--color-bg);
-  color: var(--color-text-primary);
-  font-family: var(--font-sans);
-  font-size: var(--font-size-base);
-  line-height: var(--line-height-body);
+  background: var(--chalk);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: var(--lh-body);
+  font-feature-settings: "kern" 1;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 #root {
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 img,
@@ -27,32 +32,73 @@ svg {
   display: block;
 }
 
-button {
-  font-family: inherit;
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
 }
 
-/* Visible focus everywhere; never suppressed. */
+p {
+  margin: 0 0 var(--s-4);
+}
+
+ul {
+  margin: 0 0 var(--s-4);
+}
+
+strong {
+  font-weight: 700;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+p,
+li {
+  text-wrap: pretty;
+}
+
+/* Visible focus everywhere; never suppressed. A double ring reads on yellow, ink and chalk. */
 :focus-visible {
-  outline: 3px solid var(--color-focus-ring);
-  outline-offset: 2px;
-  border-radius: var(--radius-sm);
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+  border-radius: var(--r-sm);
+}
+
+[tabindex="-1"]:focus {
+  outline: none;
+}
+
+::selection {
+  background: var(--signal);
+  color: var(--ink);
 }
 
 .actions-row {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
-  margin-top: var(--space-5);
+  align-items: center;
+  gap: var(--s-3);
+  margin-top: var(--s-6);
 }
 
 .spaced-top {
-  margin-top: var(--space-5);
+  margin-top: var(--s-5);
 }
 
 .stack {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--s-3);
+}
+
+.stack > p {
+  margin: 0;
 }
 
 .visually-hidden {
@@ -67,89 +113,129 @@ button {
   border: 0;
 }
 
+/* The skip link appears when focused rather than staying invisible. */
+.skip-link:focus {
+  position: fixed;
+  top: var(--s-3);
+  left: var(--s-3);
+  width: auto;
+  height: auto;
+  clip: auto;
+  margin: 0;
+  padding: var(--s-2) var(--s-4);
+  z-index: 50;
+  background: var(--signal);
+  color: var(--ink);
+  border: var(--edge);
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------------------
+   Motion. Every keyframe is an entrance or a confirmation, short, and
+   transform/opacity only. The reduced-motion block removes all of it.
+   --------------------------------------------------------------------------- */
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes enterSoft {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  70% {
+    opacity: 1;
+    transform: scale(1.08);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes stamp {
+  0% {
+    opacity: 0;
+    transform: scale(1.6) rotate(var(--stamp-rot, -8deg));
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.94) rotate(var(--stamp-rot, -8deg));
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(var(--stamp-rot, -8deg));
+  }
+}
+
+@keyframes nudge {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(3px);
+  }
+  75% {
+    transform: translateX(-2px);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
   }
 }
 
 /* ---------------------------------------------------------------------------
-   Motion. Every animation here is entrance-only and short; the reduced-motion
-   block above neutralises all of them, so nothing depends on movement to be
-   readable or operable.
-   --------------------------------------------------------------------------- */
-@keyframes riseIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes settleIn {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-@keyframes stampIn {
-  from {
-    opacity: 0;
-    transform: scale(1.12) rotate(-4deg);
-  }
-  60% {
-    opacity: 1;
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) rotate(-4deg);
-  }
-}
-
-/* A small monospaced technical label: option letters, ids, status chips. */
-.mono-label {
-  font-family: var(--font-mono);
-  font-size: var(--font-size-xs);
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
-}
-
-/* ---------------------------------------------------------------------------
-   Print. Only the credential should reach the paper: chrome, buttons and the
-   surrounding explanation are screen furniture.
+   Print. Only the credential reaches the paper.
    --------------------------------------------------------------------------- */
 @media print {
   body {
-    background: #ffffff;
+    background: #fff;
   }
 
   header,
   button,
-  .actions-row {
+  .actions-row,
+  .screen-only {
     display: none !important;
   }
 
   main {
     padding: 0 !important;
-    background: #ffffff !important;
-    background-image: none !important;
+    background: #fff !important;
   }
 
-  /* Anything explicitly marked as screen furniture drops out of the printout. */
-  .screen-only {
-    display: none !important;
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
   }
 }

@@ -1,95 +1,175 @@
 .shell {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
 
-/* Dark issuing chrome over the light document ground: the header reads as the
-   terminal doing the issuing, the cards below as the paper it prints. */
+/* The header is the dashboard of the permit: brand plate left, the route
+   centre, a quiet reset right. Yellow underline ties it to the identity. */
 .header {
   position: relative;
-  display: flex;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
-  background:
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 32px),
-    linear-gradient(100deg, var(--color-navy-900) 0%, var(--color-navy-700) 100%);
-  color: var(--color-text-on-dark);
-  border-bottom: 2px solid var(--color-accent);
-}
-
-.brandBlock {
-  display: flex;
-  align-items: baseline;
-  gap: var(--space-3);
-  min-width: 0;
+  gap: var(--s-4);
+  padding: var(--s-3) clamp(var(--s-4), 3vw, var(--s-6));
+  background: var(--paper);
+  border-bottom: var(--edge);
+  box-shadow: 0 4px 0 var(--signal);
 }
 
 .brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-width: 0;
+}
+
+.wordmark {
   margin: 0;
-  font-size: var(--font-size-md);
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 850;
+  font-stretch: 80%;
+  line-height: 1;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+}
+
+.route {
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.route ol {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The road connecting the stops. */
+.route ol::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 50%;
+  height: 4px;
+  transform: translateY(-50%);
+  background: repeating-linear-gradient(90deg, var(--line-strong) 0 6px, transparent 6px 10px);
+}
+
+.stop {
+  position: relative;
+  display: flex;
+}
+
+.stopSign {
+  position: relative;
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--paper);
+  transition:
+    transform var(--t-base) var(--ease-out),
+    opacity var(--t-base) var(--ease-out);
+}
+
+.stop_locked .stopSign {
+  opacity: 0.32;
+  filter: grayscale(1);
+}
+
+.stopCurrent .stopSign {
+  transform: scale(1.22);
+  box-shadow: 0 0 0 2px var(--ink);
+}
+
+.stopTick {
+  position: absolute;
+  right: -5px;
+  bottom: -5px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--go-deep);
+  color: var(--paper);
+  font-size: 9px;
+  font-weight: 800;
+  border: 1.5px solid var(--paper);
+  animation: popIn var(--t-slow) var(--ease-out) both;
+}
+
+.routeLabel {
+  margin: 0;
+  font-family: var(--font-display);
   font-weight: 700;
-  color: var(--color-text-on-dark);
-  letter-spacing: var(--tracking-tight);
+  font-stretch: 88%;
+  font-size: var(--step--1);
+  color: var(--text-2);
   white-space: nowrap;
 }
 
-.brandMark {
-  font-family: var(--font-mono);
-  font-size: var(--font-size-xs);
-  letter-spacing: var(--tracking-wider);
-  text-transform: uppercase;
-  color: var(--color-text-on-dark-muted);
-  border: 1px solid rgba(244, 246, 249, 0.28);
-  border-radius: var(--radius-sm);
-  padding: 2px var(--space-2);
-  white-space: nowrap;
-}
-
-/* The header sits on dark chrome, so the controls inside it invert. */
-.headerControls {
-  --ghost-color: var(--color-text-on-dark-muted);
-  --ghost-color-hover: var(--color-text-on-dark);
-  color: var(--color-text-on-dark-muted);
-}
-
-.headerProgress {
-  flex: 1;
-  max-width: 16rem;
-  --progress-label-color: var(--color-text-on-dark-muted);
-  --progress-track-color: rgba(244, 246, 249, 0.22);
+.controls {
+  justify-self: end;
 }
 
 .main {
   flex: 1;
   display: flex;
   justify-content: center;
-  padding: var(--space-6) var(--space-4) var(--space-8);
-  background-color: var(--color-bg);
-  background-image:
-    linear-gradient(var(--color-bg-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--color-bg-grid) 1px, transparent 1px);
-  background-size: 28px 28px;
+  padding: clamp(var(--s-5), 5vw, var(--s-8)) clamp(var(--s-4), 4vw, var(--s-7)) var(--s-8);
 }
 
 .content {
   width: 100%;
-  max-width: var(--content-max-width);
+  max-width: var(--frame);
 }
 
-@media (max-width: 480px) {
+@media (max-width: 900px) {
+  .routeLabel {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
   .header {
-    padding: var(--space-3) var(--space-4);
+    grid-template-columns: auto 1fr auto;
+    gap: var(--s-2);
+    padding: var(--s-2) var(--s-3);
   }
 
-  .main {
-    padding: var(--space-5) var(--space-3) var(--space-7);
+  .wordmark span {
+    display: none;
   }
 
-  .headerProgress,
-  .brandMark {
+  .route ol {
+    gap: 5px;
+  }
+
+  .stopSign {
+    padding: 1px;
+  }
+
+  .stopSign svg {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+@media (max-width: 380px) {
+  .wordmark {
     display: none;
   }
 }

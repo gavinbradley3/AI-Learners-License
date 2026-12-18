@@ -1,57 +1,104 @@
+/* Buttons are sign plates with a printed offset shadow. Pressing one pushes the
+   plate into its shadow, so the press is felt as well as seen. */
 .button {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  min-height: var(--touch-target-min);
-  padding: var(--space-3) var(--space-5);
-  border-radius: var(--radius-md);
-  border: 1px solid transparent;
-  font-size: var(--font-size-base);
-  font-weight: 600;
+  gap: var(--s-2);
+  min-height: var(--touch);
+  padding: 0.7rem 1.4rem;
+  border-radius: var(--r-md);
+  border: var(--edge);
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 780;
+  font-stretch: 90%;
+  line-height: 1.1;
+  letter-spacing: 0.005em;
   cursor: pointer;
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
   transition:
-    background-color var(--motion-fast) var(--motion-ease),
-    border-color var(--motion-fast) var(--motion-ease),
-    transform var(--motion-fast) var(--motion-ease);
+    transform var(--t-fast) var(--ease-out),
+    box-shadow var(--t-fast) var(--ease-out),
+    background-color var(--t-fast) var(--ease-out);
 }
 
-.button:active {
-  transform: translateY(1px);
+.button:active:not(:disabled) {
+  transition-duration: var(--t-press);
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--ink);
 }
 
 .button:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
-  transform: none;
+  background: var(--paper-sunk);
+  color: var(--text-3);
+  border-color: var(--line-strong);
+  box-shadow: none;
 }
 
 .primary {
-  background: var(--color-navy-800);
-  color: var(--color-text-on-dark);
-}
-
-.primary:hover:not(:disabled) {
-  background: var(--color-navy-900);
+  background: var(--signal);
+  color: var(--ink);
+  box-shadow: var(--lift);
 }
 
 .secondary {
-  background: var(--color-surface);
-  color: var(--color-navy-800);
-  border-color: var(--color-slate-200);
-}
-
-.secondary:hover:not(:disabled) {
-  border-color: var(--color-slate-400);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: var(--lift-sm);
+  font-size: var(--step-0);
 }
 
 .ghost {
   background: transparent;
-  color: var(--ghost-color, var(--color-slate-600));
-  padding-inline: var(--space-3);
+  border-color: transparent;
+  color: var(--ghost-color, var(--text-2));
+  font-family: var(--font-body);
+  font-size: var(--step--1);
+  font-weight: 650;
+  padding-inline: var(--s-3);
+  min-height: 40px;
 }
 
-.ghost:hover:not(:disabled) {
-  color: var(--ghost-color-hover, var(--color-navy-800));
-  text-decoration: underline;
+@media (hover: hover) {
+  .primary:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 var(--ink);
+  }
+
+  .secondary:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .ghost:hover:not(:disabled) {
+    color: var(--ghost-color-hover, var(--ink));
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+@media (max-width: 480px) {
+  .primary,
+  .secondary {
+    flex: 1 1 auto;
+  }
+}
+
+/* On a yellow ground the primary action inverts to ink. */
+.ink {
+  background: var(--ink);
+  color: var(--signal);
+  box-shadow: 4px 4px 0 color-mix(in oklch, var(--ink) 35%, var(--signal));
+}
+
+@media (hover: hover) {
+  .ink:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 5px 5px 0 color-mix(in oklch, var(--ink) 35%, var(--signal));
+  }
 }

@@ -1,44 +1,285 @@
-.bulletGroup {
-  margin: 0 0 var(--space-3);
+/* ---- Bullet groups --------------------------------------------------------- */
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+  margin: var(--s-4) 0;
 }
 
-.bulletGroup:last-child {
-  margin-bottom: 0;
+.bulletGroup ul,
+.lane ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-2);
+}
+
+.bulletGroup li,
+.lane li {
+  position: relative;
+  padding-left: 1.6rem;
+}
+
+/* A small diamond road marker instead of a bullet. */
+.bulletGroup li::before,
+.lane li::before {
+  content: "";
+  position: absolute;
+  left: 0.2rem;
+  top: 0.55em;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 2px;
+  background: var(--accent);
+  transform: rotate(45deg);
 }
 
 .bulletHeading {
-  margin: 0 0 var(--space-2);
-  font-weight: 600;
-  color: var(--color-navy-900);
+  margin: 0 0 var(--s-2);
+  font-family: var(--font-display);
+  font-size: var(--step-1);
+  font-weight: 800;
+  font-stretch: 85%;
+  line-height: 1.15;
+  color: var(--ink);
 }
 
-.bulletGroup ul {
-  margin: 0;
-  padding-left: 1.25rem;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  color: var(--color-text-secondary);
+/* Two headed groups become two lanes of the same road: same width, a
+   centre line between them. Used for "support" vs "replace" and similar. */
+.lanes {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  margin: var(--s-5) 0;
+  border: var(--edge);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--paper);
+  box-shadow: var(--lift-sm);
 }
 
+.lane {
+  padding: var(--s-5);
+}
+
+.lane[data-lane="0"] {
+  background: var(--go-wash);
+  --accent: var(--go-deep);
+}
+
+.lane[data-lane="1"] {
+  background: var(--stop-wash);
+  --accent: var(--stop-deep);
+  border-left: 0;
+  background-image: linear-gradient(var(--ink), var(--ink));
+  background-size: 2px 100%;
+  background-repeat: no-repeat;
+  background-position: left top;
+  background-color: var(--stop-wash);
+}
+
+.lane[data-lane="1"] li::before {
+  border-radius: 0;
+  transform: none;
+  width: 0.65rem;
+  height: 0.65rem;
+  background: none;
+  border: 2.5px solid var(--accent);
+  border-radius: 50%;
+}
+
+/* ---- Notes and sections ---------------------------------------------------- */
 .note {
-  margin: var(--space-4) 0 0;
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-md);
-  background: var(--color-slate-100);
-  color: var(--color-text-primary);
+  margin: var(--s-5) 0 0;
+  padding: var(--s-3) var(--s-4);
+  border-radius: var(--r-md);
+  background: var(--signal-wash);
+  border: 1.5px dashed var(--signal-deep);
+  color: var(--ink);
+  font-weight: 600;
 }
 
 .section {
-  margin-top: var(--space-5);
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--color-line);
+  margin-top: var(--s-6);
+  padding-top: var(--s-5);
+  border-top: 2px dashed var(--line);
 }
 
 .sectionHeading {
-  margin: 0 0 var(--space-2);
-  font-size: var(--font-size-md);
-  font-weight: 700;
-  line-height: var(--line-height-tight);
-  color: var(--color-navy-900);
+  margin: 0 0 var(--s-3);
+  font-size: var(--step-2);
+  font-weight: 850;
+  font-stretch: 82%;
+  line-height: 1.05;
+  color: var(--ink);
+}
+
+/* ---- Deck: a stack of cards; the ones underneath show how many are left ---- */
+.deck {
+  position: relative;
+  margin-top: var(--s-4);
+  padding-bottom: 14px;
+}
+
+.deck::before,
+.deck::after {
+  content: "";
+  position: absolute;
+  left: 14px;
+  right: -2px;
+  bottom: 6px;
+  height: 40px;
+  border: var(--edge);
+  border-radius: var(--r-lg);
+  background: var(--paper);
+  z-index: 0;
+}
+
+.deck::after {
+  left: 28px;
+  right: -12px;
+  bottom: -2px;
+  background: var(--paper-sunk);
+  z-index: -1;
+}
+
+.deck[data-remaining="1"]::after,
+.deck[data-remaining="0"]::after,
+.deck[data-remaining="0"]::before {
+  display: none;
+}
+
+.deckCard {
+  position: relative;
+  z-index: 1;
+  animation: dealIn var(--t-base) var(--ease-out) both;
+}
+
+.deckCard:focus-visible {
+  outline-offset: 4px;
+  border-radius: var(--r-lg);
+}
+
+@keyframes dealIn {
+  from {
+    opacity: 0;
+    transform: translate(18px, 10px) rotate(1.2deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.deckCount {
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 70%;
+  line-height: 0.8;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.deckNow {
+  display: inline-block;
+  font-size: var(--step-5);
+  animation: popIn var(--t-base) var(--ease-out) both;
+}
+
+.deckOf {
+  font-size: var(--step-3);
+  color: var(--text-3);
+}
+
+/* ---- Takeaway: the whole sign is the message ------------------------------- */
+.takeaway {
+  position: relative;
+  overflow: hidden;
+  padding: clamp(var(--s-6), 6vw, var(--s-8)) clamp(var(--s-5), 6vw, var(--s-8));
+  background: var(--signal);
+  border: var(--edge);
+  border-radius: var(--r-lg);
+  box-shadow: var(--lift-lg);
+  animation: enter var(--t-slow) var(--ease-out) both;
+}
+
+.takeawaySign {
+  position: absolute;
+  right: -2.5rem;
+  bottom: -2.5rem;
+  opacity: 0.16;
+  transform: rotate(-10deg);
+  pointer-events: none;
+}
+
+.takeawaySign svg {
+  width: clamp(140px, 30vw, 300px);
+  height: auto;
+}
+
+.takeawayTag {
+  position: relative;
+  margin: 0 0 var(--s-5);
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-stretch: 90%;
+  font-size: var(--step--1);
+}
+
+.takeawayQuote {
+  position: relative;
+  margin: 0;
+  max-width: 22ch;
+  font-family: var(--font-display);
+  font-size: var(--step-4);
+  font-weight: 850;
+  font-stretch: 76%;
+  line-height: 1;
+  letter-spacing: -0.012em;
+  color: var(--ink);
+}
+
+.takeaway :global(.actions-row) {
+  position: relative;
+}
+
+@media (max-width: 640px) {
+  .lanes {
+    grid-template-columns: 1fr;
+  }
+
+  .lane[data-lane="1"] {
+    background-size: 100% 2px;
+  }
+}
+
+/* Lesson position: small lane dashes under the page, so a student always
+   knows how far through the module's lesson they are. */
+.lessonStep {
+  display: flex;
+  gap: 5px;
+  margin: var(--s-7) auto 0;
+  max-width: 54rem;
+}
+
+.lessonStep span {
+  flex: 1;
+  height: 6px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.lessonStep span[data-state="done"] {
+  background: var(--accent);
+}
+
+.lessonStep span[data-state="now"] {
+  background: var(--signal-deep);
+  box-shadow: 0 0 0 1.5px var(--ink);
 }

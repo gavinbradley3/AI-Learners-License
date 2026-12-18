@@ -4,6 +4,8 @@ import { pilotSummary } from "../data/copy";
 import { MODULE_IDS } from "../types";
 import { useCourse } from "../state/CourseContext";
 import { useCourseActions } from "../state/useCourseActions";
+import { Sign } from "../components/Signs";
+import styles from "./Screens.module.css";
 
 export function PilotSummaryScreen() {
   const { state } = useCourse();
@@ -24,28 +26,35 @@ export function PilotSummaryScreen() {
         : "10 or more of 12";
 
   return (
-    <Card headingLevel="h1" variant="success" eyebrow="Course complete" heading={pilotSummary.heading}>
-      <dl className="stack">
+    <Card
+      headingLevel="h1"
+      variant="success"
+      eyebrow="Course complete"
+      heading={pilotSummary.heading}
+      kicker="Your trip log"
+      art={<Sign track="final" size={104} />}
+    >
+      <dl className={styles.log}>
         {state.preCheck.status === "completed" && (
           <div>
-            <dt style={{ fontWeight: 600 }}>{pilotSummary.preCheckScoreLabel}</dt>
-            <dd style={{ margin: 0 }}>{state.preCheck.score} of 5</dd>
+            <dt>{pilotSummary.preCheckScoreLabel}</dt>
+            <dd>{state.preCheck.score} of 5</dd>
           </div>
         )}
         <div>
-          <dt style={{ fontWeight: 600 }}>{pilotSummary.finalScoreLabel}</dt>
-          <dd style={{ margin: 0 }}>{finalScoreText}</dd>
+          <dt>{pilotSummary.finalScoreLabel}</dt>
+          <dd>{finalScoreText}</dd>
         </div>
         <div>
-          <dt style={{ fontWeight: 600 }}>{pilotSummary.retriesLabel}</dt>
-          <dd style={{ margin: 0 }}>{totalRetries}</dd>
+          <dt>{pilotSummary.retriesLabel}</dt>
+          <dd>{totalRetries}</dd>
         </div>
         <div>
-          <dt style={{ fontWeight: 600 }}>{pilotSummary.licenceEarnedLabel}</dt>
-          <dd style={{ margin: 0 }}>{state.licenceEarned ? "Yes" : "Not yet"}</dd>
+          <dt>{pilotSummary.licenceEarnedLabel}</dt>
+          <dd>{state.licenceEarned ? "Yes" : "Not yet"}</dd>
         </div>
       </dl>
-      <p>{pilotSummary.note}</p>
+      <p className={styles.note}>{pilotSummary.note}</p>
       <div className="actions-row">
         <Button onClick={() => actions.goTo("licence")}>View My Licence</Button>
       </div>

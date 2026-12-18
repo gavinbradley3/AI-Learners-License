@@ -1,0 +1,37 @@
+/* Illustrations sit in a printed frame: ink edge, offset shadow, square-ish
+   corners. The same treatment on every screen keeps the series one family. */
+.frame {
+  margin: 0;
+  position: relative;
+  border: var(--edge);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--paper-sunk);
+  box-shadow: var(--lift);
+  aspect-ratio: 3 / 2;
+}
+
+.frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  animation: artIn var(--t-slow) var(--ease-out) both;
+}
+
+@keyframes artIn {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .frame {
+    border-radius: var(--r-md);
+    box-shadow: var(--lift-sm);
+  }
+}

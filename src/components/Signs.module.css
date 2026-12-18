@@ -1,0 +1,168 @@
+.sign {
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+/* ---- 5-Check strip -------------------------------------------------------- */
+.fiveCheck {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--s-2);
+}
+
+.fiveCheck li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-1);
+  text-align: center;
+  animation: enter var(--t-base) var(--ease-out) both;
+  animation-delay: calc(var(--i) * 60ms + 120ms);
+}
+
+.checkIcon {
+  width: 100%;
+  max-width: 4rem;
+  height: auto;
+}
+
+.checkPlate {
+  fill: var(--accent);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+
+.checkGlyph {
+  fill: none;
+  stroke: var(--paper);
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.checkOff .checkPlate {
+  fill: var(--paper);
+  stroke: var(--line-strong);
+  stroke-dasharray: 5 4;
+}
+
+.checkOff .checkGlyph {
+  stroke: var(--line-strong);
+}
+
+.checkLabel {
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-stretch: 85%;
+  font-size: var(--step--1);
+  line-height: 1.15;
+}
+
+.checkOff .checkLabel {
+  color: var(--text-3);
+}
+
+.fiveCheckCompact .checkIcon {
+  max-width: 2.75rem;
+}
+
+/* ---- Stop / Check / Confirm ---------------------------------------------- */
+.scc {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: var(--s-3);
+}
+
+.scc li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s-2);
+  animation: popIn var(--t-slow) var(--ease-out) both;
+  animation-delay: calc(var(--i) * 140ms + 100ms);
+}
+
+.sccShape {
+  width: 3.5rem;
+  height: 3.5rem;
+  background: var(--accent);
+  border: 2px solid var(--ink);
+}
+
+.sccShape[data-step="0"] {
+  clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%);
+  border: none;
+}
+
+.sccShape[data-step="1"] {
+  border-radius: 50%;
+  background: var(--signal);
+}
+
+.sccShape[data-step="2"] {
+  border-radius: var(--r-sm);
+  background: var(--go);
+}
+
+.sccLabel {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 80%;
+  font-size: var(--step-1);
+  line-height: 1;
+}
+
+/* ---- Help levels: a staircase ------------------------------------------- */
+.levels {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 7.5rem;
+}
+
+.levels li {
+  flex: 1;
+  height: calc(34% + var(--i) * 22%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: var(--s-2) 2px;
+  background: color-mix(in oklch, var(--accent) calc(35% + var(--i) * 20%), var(--paper));
+  border: 2px solid var(--ink);
+  border-radius: var(--r-sm) var(--r-sm) 0 0;
+  transform-origin: bottom;
+  animation: rise var(--t-slow) var(--ease-out) both;
+  animation-delay: calc(var(--i) * 90ms + 100ms);
+}
+
+.levels span {
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-stretch: 78%;
+  font-size: 0.8rem;
+  line-height: 1;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 3px 4px;
+  border-radius: 3px;
+}
+
+@keyframes rise {
+  from {
+    transform: scaleY(0.2);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}

@@ -1,0 +1,182 @@
+/* Shared pieces for the course's standalone screens. */
+.lead {
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* Short stacked sentences become a ruled list, one line per idea. */
+.ruleList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 2px solid var(--ink);
+}
+
+.ruleList li {
+  padding: var(--s-3) 0 var(--s-3) 2rem;
+  border-bottom: 1.5px dashed var(--line-strong);
+  position: relative;
+  font-size: var(--step-1);
+  font-weight: 600;
+  line-height: 1.35;
+  animation: enterSoft var(--t-base) var(--ease-out) both;
+  animation-delay: calc(var(--i) * 60ms + 120ms);
+}
+
+.ruleList li::before {
+  content: "";
+  position: absolute;
+  left: 0.3rem;
+  top: calc(var(--s-3) + 0.45em);
+  width: 0.7rem;
+  height: 0.7rem;
+  border-radius: 2px;
+  background: var(--signal);
+  border: 2px solid var(--ink);
+  transform: rotate(45deg);
+}
+
+.diamondBadge {
+  width: 7.5rem;
+  height: 7.5rem;
+  display: grid;
+  place-items: center;
+  animation: popIn var(--t-slow) var(--ease-out) 80ms both;
+}
+
+.diamondBadge::before {
+  content: "";
+  grid-area: 1 / 1;
+  width: 70%;
+  height: 70%;
+  background: var(--signal);
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  transform: rotate(45deg);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.diamondBadge span {
+  grid-area: 1 / 1;
+  position: relative;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 72%;
+  font-size: 1.05rem;
+  line-height: 0.95;
+  text-transform: uppercase;
+}
+
+/* "Rules of the road" for the final challenge: three facts, three plates. */
+.facts {
+  list-style: none;
+  margin: var(--s-5) 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s-3);
+}
+
+.facts li {
+  padding: var(--s-4);
+  border: var(--edge);
+  border-radius: var(--r-md);
+  background: var(--paper);
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.facts strong {
+  display: block;
+  margin-bottom: var(--s-1);
+  font-family: var(--font-display);
+  font-size: var(--step-3);
+  font-weight: 900;
+  font-stretch: 70%;
+  line-height: 1;
+}
+
+.reminder {
+  margin: var(--s-5) 0 0;
+  padding: var(--s-5);
+  border-radius: var(--r-lg);
+  background: var(--signal-wash);
+  border: 2px dashed var(--signal-deep);
+}
+
+.reminder > p {
+  margin: 0 0 var(--s-4);
+  font-weight: 700;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  margin: var(--s-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chips li {
+  padding: 0.3rem 0.8rem;
+  border-radius: 999px;
+  border: 2px solid var(--ink);
+  background: var(--detour-wash);
+  font-family: var(--font-display);
+  font-weight: 750;
+  font-stretch: 90%;
+  text-transform: capitalize;
+}
+
+@media (max-width: 640px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .diamondBadge {
+    width: 5rem;
+    height: 5rem;
+  }
+
+  .diamondBadge span {
+    font-size: 0.75rem;
+  }
+}
+
+/* Trip log: ruled rows like a logbook, label left, value right in display type. */
+.log {
+  margin: 0 0 var(--s-5);
+  border-top: 3px solid var(--ink);
+}
+
+.log > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s-4);
+  padding: var(--s-3) 0;
+  border-bottom: 1.5px dashed var(--line-strong);
+  animation: enterSoft var(--t-base) var(--ease-out) both;
+}
+
+.log dt {
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.log dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--step-2);
+  font-weight: 850;
+  font-stretch: 78%;
+  text-align: right;
+}
+
+.note {
+  font-size: var(--step--1);
+  color: var(--text-3);
+}

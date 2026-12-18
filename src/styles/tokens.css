@@ -1,130 +1,112 @@
+/* ===========================================================================
+   AI Learner Licence: "Road rules for your brain"
+   A learner's permit crossed with a field guide. Signal yellow carries the
+   identity, ink blue carries the words, and every phase of the course has
+   its own sign. Colours are OKLCH; neutrals lean toward the ink hue.
+   =========================================================================== */
 :root {
-  /* ---------------------------------------------------------------
-     Surfaces. A light "document" ground under dark issuing chrome:
-     cards read as papers on a technical surface, not as app panels.
-     --------------------------------------------------------------- */
-  --color-bg: #eef1f6;
-  --color-bg-grid: rgba(16, 27, 45, 0.045);
-  --color-surface: #ffffff;
-  --color-surface-sunken: #f5f7fa;
-  --color-surface-inverse: #0b1420;
+  /* ---- Core inks -------------------------------------------------------- */
+  --signal: oklch(0.87 0.165 92); /* road-sign yellow: identity, takeaways, highlights */
+  --signal-deep: oklch(0.79 0.16 82); /* yellow edges, pressed yellow */
+  --signal-wash: oklch(0.96 0.055 95); /* pale yellow ground */
+  --ink: oklch(0.25 0.045 265); /* text, borders, assessment ground */
+  --ink-soft: oklch(0.33 0.045 265);
+  --chalk: oklch(0.977 0.005 250); /* page ground */
+  --paper: oklch(0.995 0.002 250); /* raised sheet */
+  --paper-sunk: oklch(0.95 0.008 255);
 
-  --color-navy-900: #0b1420;
-  --color-navy-800: #101b2d;
-  --color-navy-700: #16233a;
-  --color-slate-600: #3c4a5e;
-  --color-slate-500: #56677f;
-  --color-slate-400: #798aa3;
-  --color-slate-200: #d7dee7;
-  --color-slate-100: #eaeef3;
-  --color-line: #dde3ec;
-  --color-line-strong: #c3ccd9;
+  /* ---- Text ------------------------------------------------------------- */
+  --text: var(--ink);
+  --text-2: oklch(0.4 0.03 265); /* ≈ 8.6:1 on chalk */
+  --text-3: oklch(0.5 0.025 265); /* ≈ 5.6:1 on chalk, small print floor */
+  --text-on-ink: oklch(0.97 0.01 95);
+  --text-on-ink-2: oklch(0.8 0.02 265);
 
-  /* Text */
-  --color-text-primary: #101b2d;
-  --color-text-secondary: #4b5972;
-  --color-text-muted: #6b7a92;
-  --color-text-on-dark: #f4f6f9;
-  --color-text-on-dark-muted: #97a6bd;
+  --line: oklch(0.87 0.012 260);
+  --line-strong: oklch(0.72 0.02 262);
 
-  /* Accent (restrained; carries success and the licence seal) */
-  --color-accent: #1f8a5f;
-  --color-accent-strong: #146b48;
-  --color-accent-tint: #e4f3ec;
+  /* ---- Feedback: never alone, always with an icon and words -------------- */
+  --go: oklch(0.5 0.13 150);
+  --go-deep: oklch(0.42 0.11 150);
+  --go-wash: oklch(0.95 0.045 150);
+  --stop: oklch(0.52 0.19 27);
+  --stop-deep: oklch(0.45 0.17 27);
+  --stop-wash: oklch(0.955 0.03 27);
+  --detour: oklch(0.72 0.165 58); /* correction: the orange of a detour sign */
+  --detour-deep: oklch(0.5 0.13 55);
+  --detour-wash: oklch(0.96 0.04 70);
 
-  /* Status (never used alone; always paired with an icon and words) */
-  --color-correct: #1f8a5f;
-  --color-correct-tint: #e4f3ec;
-  --color-incorrect: #9a3b3b;
-  --color-incorrect-tint: #f7e9e9;
+  --focus: oklch(0.55 0.2 262);
 
-  --color-focus-ring: #2f6fed;
+  /* ---- Route colours: one sign colour per module ------------------------ */
+  --m1: oklch(0.5 0.17 262); /* lane blue: Where's the Line? */
+  --m2: oklch(0.5 0.1 198); /* coach teal: Make AI Coach You */
+  --m3: oklch(0.47 0.16 300); /* check violet: Sounds Right. Check It. */
+  --m4: oklch(0.51 0.18 350); /* boundary magenta: Know the Boundaries */
+  --m5: var(--ink); /* road test */
 
-  /* ---------------------------------------------------------------
-     Phase colours. Teaching, practice, assessment, correction and
-     success are the five states of the course; each card names its
-     own with a rail colour and a matching eyebrow, so a student can
-     tell "I am being taught" from "I am being marked" at a glance.
-     --------------------------------------------------------------- */
-  --phase-teaching: #2f5fb0;
-  --phase-teaching-tint: #eaf0fb;
-  --phase-practice: #0f766e;
-  --phase-practice-tint: #e6f4f2;
-  --phase-assessment: #1e2a44;
-  --phase-assessment-tint: #e8ebf1;
-  --phase-correction: #9a6407;
-  --phase-correction-tint: #fbf1de;
-  --phase-success: #1f8a5f;
-  --phase-success-tint: #e4f3ec;
+  /* The current module's colour; screens set --accent, everything reads it. */
+  --accent: var(--ink);
+  --accent-wash: color-mix(in oklch, var(--accent) 9%, var(--paper));
 
-  /* Per-module accents, used on the numeral and the map rail. */
-  --module-1: #2f5fb0;
-  --module-2: #0f766e;
-  --module-3: #6d3f9e;
-  --module-4: #a8531c;
+  /* ---- Type ------------------------------------------------------------- */
+  /* Self-hosted through the bundle: no font request ever leaves the site. */
+  --font-display: "Archivo Variable", "Arial Narrow", "Roboto Condensed", system-ui, sans-serif;
+  --font-body:
+    "Atkinson Hyperlegible Next Variable", system-ui, -apple-system, "Segoe UI", Roboto, Arial,
+    sans-serif;
+  --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  /* Typography */
-  /* System stack only — no webfont request, so nothing leaves the student's device. */
-  --font-sans:
-    system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-  --font-mono:
-    ui-monospace, SFMono-Regular, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  /* Ratio ≈ 1.25 below the body, steeper above it for display. */
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem; /* body: 17px, Atkinson reads large */
+  --step-1: 1.25rem;
+  --step-2: 1.5rem;
+  --step-3: clamp(1.75rem, 1.2rem + 2vw, 2.25rem);
+  --step-4: clamp(2.25rem, 1.4rem + 3.6vw, 3.5rem);
+  --step-5: clamp(2.75rem, 1.2rem + 6.4vw, 5.75rem);
 
-  --font-size-xs: 0.75rem;
-  --font-size-sm: 0.875rem;
-  --font-size-base: 1rem;
-  --font-size-md: 1.125rem;
-  --font-size-lg: 1.375rem;
-  --font-size-xl: 1.75rem;
-  --font-size-xxl: 2.25rem;
-  --font-size-display: 3rem;
+  --lh-body: 1.6;
+  --lh-tight: 1.05;
 
-  --line-height-body: 1.55;
-  --line-height-tight: 1.2;
+  /* ---- Space ------------------------------------------------------------ */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: 4.5rem;
 
-  --tracking-tight: -0.02em;
-  --tracking-wide: 0.08em;
-  --tracking-wider: 0.14em;
+  /* ---- Shape: signs have firm edges and an offset print shadow ----------- */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 18px;
+  --edge: 2px solid var(--ink);
+  --lift: 4px 4px 0 var(--ink);
+  --lift-sm: 2px 2px 0 var(--ink);
+  --lift-lg: 8px 8px 0 var(--ink);
 
-  /* Spacing scale */
-  --space-1: 0.25rem;
-  --space-2: 0.5rem;
-  --space-3: 0.75rem;
-  --space-4: 1rem;
-  --space-5: 1.5rem;
-  --space-6: 2rem;
-  --space-7: 2.5rem;
-  --space-8: 3rem;
+  /* ---- Layout ----------------------------------------------------------- */
+  --frame: 66rem;
+  --measure: 42rem;
+  --touch: 48px;
 
-  /* Shape */
-  --radius-sm: 5px;
-  --radius-md: 9px;
-  --radius-lg: 14px;
-  --rail-width: 3px;
-
-  --shadow-card:
-    0 1px 1px rgba(16, 27, 45, 0.04),
-    0 2px 4px rgba(16, 27, 45, 0.04),
-    0 12px 28px rgba(16, 27, 45, 0.07);
-  --shadow-raised:
-    0 1px 2px rgba(16, 27, 45, 0.06),
-    0 18px 44px rgba(16, 27, 45, 0.12);
-
-  /* Layout */
-  --content-max-width: 42rem;
-  --touch-target-min: 44px;
-
-  /* Motion */
-  --motion-fast: 120ms;
-  --motion-base: 200ms;
-  --motion-slow: 420ms;
-  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+  /* ---- Motion ----------------------------------------------------------- */
+  --t-press: 90ms;
+  --t-fast: 160ms;
+  --t-base: 260ms;
+  --t-slow: 520ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* expo-ish out: fast start, soft landing */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --motion-fast: 0ms;
-    --motion-base: 0ms;
-    --motion-slow: 0ms;
+    --t-press: 0ms;
+    --t-fast: 0ms;
+    --t-base: 0ms;
+    --t-slow: 0ms;
   }
 }

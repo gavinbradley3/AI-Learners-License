@@ -1,22 +1,40 @@
 .wrap p {
-  margin: 0 0 var(--space-3);
-  color: var(--color-text-secondary);
+  margin: 0 0 var(--s-3);
+  color: var(--ink);
 }
 
-/* Quoted lines are what someone actually typed to an AI tool, so they get a
-   terminal-ish treatment rather than a literary pull-quote. */
+/* Quoted lines are things someone says or types: a teacher's instruction, a
+   request to AI, a thought. They sit on a slip with an oversized quote mark in
+   the module colour, set apart from narration. */
 .wrap blockquote {
-  margin: 0 0 var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-left: var(--rail-width) solid var(--color-slate-400);
-  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-  background: var(--color-surface-sunken);
-  color: var(--color-text-primary);
-  font-family: var(--font-mono);
-  font-size: var(--font-size-sm);
+  position: relative;
+  margin: var(--s-2) 0 var(--s-4);
+  padding: var(--s-3) var(--s-4) var(--s-3) 3rem;
+  border-radius: var(--r-md);
+  background: var(--accent-wash);
+  border: 1.5px solid color-mix(in oklch, var(--accent) 45%, var(--paper));
+  color: var(--ink);
+  font-size: var(--step-0);
+  font-weight: 600;
   line-height: 1.5;
+}
+
+.wrap blockquote::before {
+  content: "\201C";
+  position: absolute;
+  left: 0.7rem;
+  top: 0.15rem;
+  font-family: var(--font-display);
+  font-size: 3rem;
+  font-weight: 900;
+  line-height: 1;
+  color: var(--accent);
 }
 
 .wrap > :last-child {
   margin-bottom: 0;
+}
+
+.wrap {
+  max-width: var(--measure);
 }

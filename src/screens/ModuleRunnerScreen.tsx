@@ -2,12 +2,16 @@ import { MODULE_IDS, PATTERN_LABELS, type ModuleId } from "../types";
 import { Card } from "../components/Card";
 import { Button } from "../components/Button";
 import { ProgressIndicator } from "../components/ProgressIndicator";
-import { ModuleScreenView } from "../components/ModuleScreenView";
+import { ModuleScreenView, BulletGroups } from "../components/ModuleScreenView";
 import { QuestionCard } from "../components/QuestionCard";
 import { CorrectionCard } from "../components/CorrectionCard";
 import { ContextBlocks } from "../components/ContextBlocks";
+import { Sign } from "../components/Signs";
+import { Milestone } from "../components/Milestone";
+import { ArtImage } from "../components/ArtImage";
 import { useCourse } from "../state/CourseContext";
 import { useCourseActions } from "../state/useCourseActions";
+import { accentStyle } from "../ui/theme";
 import moduleScreenStyles from "../components/ModuleScreenView.module.css";
 
 export interface ModuleRunnerScreenProps {
@@ -15,28 +19,47 @@ export interface ModuleRunnerScreenProps {
 }
 
 export function ModuleRunnerScreen({ moduleId }: ModuleRunnerScreenProps) {
+  return (
+    <div style={accentStyle(moduleId)}>
+      <ModuleRunnerBody moduleId={moduleId} />
+    </div>
+  );
+}
+
+function ModuleRunnerBody({ moduleId }: ModuleRunnerScreenProps) {
   const { state, content } = useCourse();
   const actions = useCourseActions();
   const moduleState = state.modules[moduleId];
   const moduleContent = content.modules[moduleId];
-  const moduleMarker = String(MODULE_IDS.indexOf(moduleId) + 1).padStart(2, "0");
+  const moduleNumber = MODULE_IDS.indexOf(moduleId) + 1;
+  const kicker = `Module ${moduleNumber}: ${moduleContent.title}`;
 
   if (moduleState.phase === "content") {
     const index = Math.min(moduleState.contentScreenIndex, moduleContent.screens.length - 1);
     const screen = moduleContent.screens[index];
     return (
-      <ModuleScreenView
-        key={screen.id}
-        screen={screen}
-        onDone={() => {
-          const next = index + 1;
-          if (next < moduleContent.screens.length) {
-            actions.advanceContent(moduleId, next);
-          } else {
-            actions.startQuiz(moduleId);
-          }
-        }}
-      />
+      <>
+        <ModuleScreenView
+          key={screen.id}
+          screen={screen}
+          track={moduleId}
+          kicker={kicker}
+          opening={index === 0}
+          onDone={() => {
+            const next = index + 1;
+            if (next < moduleContent.screens.length) {
+              actions.advanceContent(moduleId, next);
+            } else {
+              actions.startQuiz(moduleId);
+            }
+          }}
+        />
+        <p className={moduleScreenStyles.lessonStep} role="img" aria-label={`Lesson step ${index + 1} of ${moduleContent.screens.length}`}>
+          {moduleContent.screens.map((_, i) => (
+            <span key={i} data-state={i < index ? "done" : i === index ? "now" : "next"} />
+          ))}
+        </p>
+      </>
     );
   }
 
@@ -51,7 +74,8 @@ export function ModuleRunnerScreen({ moduleId }: ModuleRunnerScreenProps) {
         variant="assessment"
         heading={moduleContent.title}
         eyebrow="Module challenge"
-        marker={moduleMarker}
+        kicker={`Module ${moduleNumber}, marked`}
+        art={<Sign track={moduleId} size={88} />}
       >
         <ProgressIndicator
           label={`Question ${questionIndex + 1} of ${attempt.questionIds.length}`}
@@ -84,7 +108,8 @@ export function ModuleRunnerScreen({ moduleId }: ModuleRunnerScreenProps) {
         variant="correction"
         heading={moduleContent.title}
         eyebrow="Quick correction"
-        marker={moduleMarker}
+        kicker="A short detour"
+        art={<Sign track={moduleId} size={88} />}
       >
         <p>Let's take another look at one idea before moving on.</p>
         <div className="spaced-top">
@@ -105,17 +130,16 @@ export function ModuleRunnerScreen({ moduleId }: ModuleRunnerScreenProps) {
   if (moduleState.phase === "review") {
     const review = moduleContent.review;
     return (
-      <Card headingLevel="h1" variant="teaching" eyebrow="60-second review" heading={review.heading} marker={moduleMarker}>
-        {review.bulletGroups?.map((group, i) => (
-          <div key={i} className={`${moduleScreenStyles.bulletGroup} spaced-top`}>
-            {group.heading && <p className={moduleScreenStyles.bulletHeading}>{group.heading}</p>}
-            <ul>
-              {group.items.map((item, j) => (
-                <li key={j}>{item}</li>
-              ))}
-            </ul>
-          </div>
-        ))}
+      <Card
+        headingLevel="h1"
+        variant="teaching"
+        eyebrow="60-second review"
+        heading={review.heading}
+        kicker={kicker}
+        art={<ArtImage name={moduleId} decorative />}
+        artWide
+      >
+        <BulletGroups groups={review.bulletGroups} />
         <ContextBlocks blocks={review.blocks} />
         {review.note && <p>{review.note}</p>}
         <div className="actions-row">
@@ -126,18 +150,26 @@ export function ModuleRunnerScreen({ moduleId }: ModuleRunnerScreenProps) {
   }
 
   // cleared
+  const nextId = MODULE_IDS[moduleNumber];
+  const nextOpen = nextId && state.modules[nextId].status !== "locked";
+  const finalOpen = !nextId && state.final.status !== "locked";
   return (
-    <Card
-      headingLevel="h1"
-      variant="success"
-      heading={`${moduleContent.title} — Cleared`}
+    <Milestone
+      track={moduleId}
       eyebrow="Module complete"
-      marker={moduleMarker}
+      heading={`${moduleContent.title} Cleared`}
+      kicker={`Stop ${moduleNumber} of 5 on your route`}
+      message="Nice work. You've cleared this module."
     >
-      <p>Nice work. You've cleared this module.</p>
-      <div className="actions-row">
-        <Button onClick={() => actions.goTo("courseMap")}>Back to Course Map</Button>
-      </div>
-    </Card>
+      {nextOpen && (
+        <Button onClick={() => actions.goTo(nextId)}>
+          Start Module {moduleNumber + 1}: {content.modules[nextId].title}
+        </Button>
+      )}
+      {finalOpen && <Button onClick={() => actions.goTo("final")}>Go to the Final Challenge</Button>}
+      <Button variant={nextOpen || finalOpen ? "secondary" : "primary"} onClick={() => actions.goTo("courseMap")}>
+        Back to Course Map
+      </Button>
+    </Milestone>
   );
 }
