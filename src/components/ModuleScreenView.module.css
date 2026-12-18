@@ -104,7 +104,7 @@
 }
 
 .lane[data-lane="1"] {
-  --lane-x: 16px;
+  --lane-x: 10px;
   animation-delay: 180ms;
 }
 
@@ -124,7 +124,7 @@
 
 @keyframes laneIn {
   from {
-    transform: translateX(var(--lane-x, -16px));
+    transform: translateX(var(--lane-x, -10px));
   }
 }
 
