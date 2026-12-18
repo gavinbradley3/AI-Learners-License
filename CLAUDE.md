@@ -118,6 +118,28 @@ Do not add:
 
 unless explicitly requested later.
 
+## Design toolkit (check before any visual or motion work)
+
+The approved road-sign/licence identity (tokens in `src/styles/tokens.css`, fal.ai art in
+`src/assets/art/`) outranks every skill below. Use a skill only for choices still open, and read
+its own `SKILL.md` rather than relying on this summary. Skills are installed as Claude plugins;
+invoke by name with the Skill tool.
+
+| Skill (invoke as) | What it gives | Consult when |
+|---|---|---|
+| `impeccable:impeccable` | UI critique, polish, accessibility and layout audits | any screen redesign or polish pass |
+| `design-motion-principles:design-motion-principles` | motion audit (Kowalski / Krehel / Tompkins); for this course weight Krehel, then Tompkins | reviewing or adding animation |
+| `scrolltide-ai-studio:scrolltide-ai-studio` | scroll-moment patterns (`patterns/engine.md`, `drawn.md`, `reveals.md`), `checks.md`, and `scripts/scrollshot.mjs` for checkpoint screenshots on desktop and phone | anything the scroll drives; run `scrollshot.mjs` (with `--reduced`) after layout or motion changes. Its house style (Inter, pills, 28px cards) and Lenis do NOT apply here |
+| `antialgorithm:antialgorithm` | a check against the first, average pick; `visuals.md` for images and interfaces; `scripts/moves.py` logs moves so they don't repeat | new visual ideas, new art prompts, new creative copy that BUILD_SPEC.md leaves open; never for authored lesson or assessment text |
+| `visualize:visualize` | self-contained single-file HTML visualisations from a mandatory skeleton (Inter, light/dark theme classes, utility menu); chart, diagram and map libraries (Chart.js, Mermaid, D3, Leaflet) are optional, added only when a file needs them | standalone teacher-facing one-pagers; the skeleton's type and theming conflict with the in-app design |
+| `sprite-stacking:sprite-stacking` | fake-3D rotatable pixel-art objects (sprite stacks and turntables) for web canvas or game engines | not suited to the course's current flat screen-print direction; revisit only if that direction changes |
+| Claude Shorts Skills collection ([fahniazz/claude-shorts-skills](https://github.com/fahniazz/claude-shorts-skills)): `cartoon-3d-short:cartoon-3d-short`, `captions:captions` | `cartoon-3d-short`: ~55–70 s vertical cartoon story shorts (three.js in Remotion). `captions`: word-synced green-screen caption clips for a short | any future animated-video work; the course itself has no video in v1, so don't add any by default |
+
+Existing toolkit: GSAP via `src/ui/motion.ts` (loaded after first paint, skipped under reduced
+motion), fal.ai for every generated image (log prompts in `src/assets/art/MANIFEST.md`), inline SVG
+for signs, icons and diagrams. 21st.dev and frontend-design are referenced by the project owner but
+are not installed in every session; check `ListSkills` before relying on them.
+
 ## Git
 
 Do not force-push or rewrite published history.

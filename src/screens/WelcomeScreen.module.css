@@ -232,12 +232,46 @@
   transition-delay: calc(var(--i) * 150ms + 60ms);
 }
 
-.stops li:not(.road) svg {
+.stopSign {
+  display: block;
+  align-self: flex-start;
   margin-bottom: var(--s-3);
+  /* a sign stands up from its foot */
+  transform-origin: 50% 100%;
+}
+
+.stopSign svg {
+  display: block;
   background: var(--chalk);
   border-radius: 12px;
   padding: 2px;
   box-sizing: content-box;
+}
+
+/* The centre line as its own layer, used only when the scrollbar paints it. */
+.roadPaint {
+  display: none;
+}
+
+/* ---- Scroll-driven route (narrow screens, motion allowed) -----------------
+   The road is laid; the scrollbar paints its centre line and stands each sign up
+   (src/ui/scrollRoad.ts writes the transforms). No transitions here: the scroll
+   position is the clock. Text never fades, so every stop stays readable. */
+[data-reveal="scroll"] .roadBar {
+  position: relative;
+  background: var(--ink);
+}
+
+[data-reveal="scroll"] .roadPaint {
+  display: block;
+  position: absolute;
+  inset: 4px 0;
+  background: repeating-linear-gradient(180deg, var(--signal) 0 16px, transparent 16px 28px) center / 2px 100% no-repeat;
+  clip-path: inset(0 0 100% 0);
+}
+
+[data-reveal="scroll"] .stopSign {
+  will-change: transform;
 }
 
 .stopNum {
@@ -309,7 +343,7 @@
     justify-content: center;
   }
 
-  .stops li:not(.road) svg {
+  .stopSign {
     position: absolute;
     left: -4.25rem;
     top: 0;
